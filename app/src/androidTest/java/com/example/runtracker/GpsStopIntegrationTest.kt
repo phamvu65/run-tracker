@@ -194,6 +194,36 @@ class GpsStopIntegrationTest {
         }
     }
 
+    @Test fun stopFiltersInaccurateDuplicateAndOutOfOrderFixes(): Unit = runBlocking {
+        withTimeout(60_000) {
+            val (id, producer) = startRecording()
+            val inputs = listOf(
+                fix(1),
+                fix(1),
+                fix(2).apply { accuracy = 99f },
+                fix(3),
+                fix(2),
+                fix(4).apply { latitude += 1.0 },
+                fix(5),
+            )
+            for (location in inputs) {
+                assertTrue(producer.trySend(LocationEvent.Fix(location)).isSuccess)
+            }
+            LocationTrackingService.stop(context)
+            source.stopped.receive()
+            releaseWrite.complete(Unit)
+
+            session.justFinishedActivityId.first { it == id }
+            val points = delegate.getRoutePoints(id)
+            val expected = listOf(0, 1, 3, 5)
+            assertEquals(expected.map { base + it * 3_000 }, points.map { it.timestamp.toEpochMilli() })
+            assertEquals(expected.map(::latitude), points.map { it.latitude })
+            val activity = requireNotNull(delegate.getActivity(id))
+            assertEquals(RunAggregator.fromPoints(points).distanceMeters, activity.distanceMeters, 0.001)
+            session.state.first { it.status == TrackingStatus.IDLE }
+        }
+    }
+
     private suspend fun startRecording(): Pair<String, ProducerScope<LocationEvent>> {
         LocationTrackingService.start(context)
         val producer = source.started.receive()
