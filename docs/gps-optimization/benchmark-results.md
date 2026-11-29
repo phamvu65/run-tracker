@@ -27,3 +27,7 @@ C cho luồng bản đồ đọc trực tiếp tọa độ qua Room. Cả ba ca 
 Mẫu C nằm trong [projected-long.csv](projected-long.csv). C đạt lại ba ca hồi quy chốt phiên, tạm dừng/tiếp tục và hủy.
 
 C chỉ đọc hai cột thay vì tám cột trên mỗi hàng cho luồng bản đồ, giảm 75% số giá trị cột yêu cầu trên cùng số hàng. Hai lần chuyển qua danh sách trung gian được bỏ. Mức giảm công việc này có thể kiểm tra từ truy vấn Room và mã luồng dữ liệu. Cả ba lượt C có p95 đến lượt vẽ thấp hơn B trong phép đo này. Mỗi cấu hình mới có một lượt chính, môi trường đồ họa phần mềm có dao động và thao tác ghi cũng thay đổi thời gian dù dùng cùng mã. Vì vậy chưa thể quy toàn bộ chênh lệch độ trễ cho truy vấn mới hoặc kết luận về CPU, RAM, jank hay pin trên điện thoại thật.
+
+## Tải dồn khi lượt ghi thứ hai bị giữ
+
+Service nhận thử 512 lượt gửi từ nguồn GPS giả trong một ca có điểm ghi đang chờ. Bộ đệm nhận 66 điểm và từ chối 446 lượt. Khi nhả lượt ghi, service lưu đủ 66/66 điểm đã nhận vào Room đúng thứ tự trước khi báo hoàn tất. Quãng đường cuối khớp với tuyến đã lưu. Ba ca hồi quy vòng đời còn lại cũng đạt, tổng cộng 4/4 ca trên emulator. Tỷ lệ 446/512 mô tả kịch bản cố ý làm đầy bộ đệm, với lượt ghi bị giữ và 510 điểm gửi liền nhau.

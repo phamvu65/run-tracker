@@ -162,6 +162,38 @@ class GpsStopIntegrationTest {
         }
     }
 
+    @Test fun stopPersistsEveryAcceptedFixAfterBurstFillsBuffer(): Unit = runBlocking {
+        withTimeout(60_000) {
+            val (id, producer) = startRecording()
+            send(producer, 1)
+            secondWrite.await()
+
+            val accepted = mutableListOf(0, 1)
+            var rejected = 0
+            for (index in 2 until 512) {
+                val sent = producer.trySend(LocationEvent.Fix(fix(index)))
+                assertTrue("GPS input closed before Stop", !sent.isClosed)
+                if (sent.isSuccess) accepted += index else rejected++
+            }
+            assertTrue("The blocked writer should fill the GPS buffer", rejected > 0)
+            assertEquals(512, accepted.size + rejected)
+            LocationTrackingService.stop(context)
+            source.stopped.receive()
+            assertEquals(listOf(base), timestamps(id))
+            assertNull(session.justFinishedActivityId.value)
+            releaseWrite.complete(Unit)
+
+            session.justFinishedActivityId.first { it == id }
+            val points = delegate.getRoutePoints(id)
+            assertEquals(accepted.map { base + it * 3_000 }, points.map { it.timestamp.toEpochMilli() })
+            assertEquals(accepted.map(::latitude), points.map { it.latitude })
+            val activity = requireNotNull(delegate.getActivity(id))
+            assertEquals(RunAggregator.fromPoints(points).distanceMeters, activity.distanceMeters, 0.001)
+            session.state.first { it.status == TrackingStatus.IDLE }
+            android.util.Log.i("GpsBurstTest", "offered=512 accepted=${accepted.size} rejected=$rejected saved=${points.size}")
+        }
+    }
+
     private suspend fun startRecording(): Pair<String, ProducerScope<LocationEvent>> {
         LocationTrackingService.start(context)
         val producer = source.started.receive()
@@ -173,14 +205,15 @@ class GpsStopIntegrationTest {
     }
 
     private fun send(producer: ProducerScope<LocationEvent>, index: Int) {
-        val fix = Location("test").apply {
-            latitude = latitude(index)
-            longitude = 106.0
-            accuracy = 5f
-            time = base + index * 3_000
-            elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
-        }
-        assertTrue(producer.trySend(LocationEvent.Fix(fix)).isSuccess)
+        assertTrue(producer.trySend(LocationEvent.Fix(fix(index))).isSuccess)
+    }
+
+    private fun fix(index: Int) = Location("test").apply {
+        latitude = latitude(index)
+        longitude = 106.0
+        accuracy = 5f
+        time = base + index * 3_000
+        elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
     }
 
     private suspend fun timestamps(id: String) =
