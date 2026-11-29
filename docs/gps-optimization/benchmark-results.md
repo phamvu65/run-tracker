@@ -31,3 +31,43 @@ C chỉ đọc hai cột thay vì tám cột trên mỗi hàng cho luồng bản
 ## Tải dồn khi lượt ghi thứ hai bị giữ
 
 Service nhận thử 512 lượt gửi từ nguồn GPS giả trong một ca có điểm ghi đang chờ. Bộ đệm nhận 66 điểm và từ chối 446 lượt. Khi nhả lượt ghi, service lưu đủ 66/66 điểm đã nhận vào Room đúng thứ tự trước khi báo hoàn tất. Quãng đường cuối khớp với tuyến đã lưu. Ba ca hồi quy vòng đời còn lại cũng đạt, tổng cộng 4/4 ca trên emulator. Tỷ lệ 446/512 mô tả kịch bản cố ý làm đầy bộ đệm, với lượt ghi bị giữ và 510 điểm gửi liền nhau.
+
+## Nhịp đầu vào 1 giây so với 3 giây
+
+Cùng biến thể truy vấn hiện tại, cùng tuyến kết thúc ở 1.200 điểm. Mỗi nhịp chạy ba lượt, mỗi lượt có 12 điểm mới và bỏ bốn điểm đầu khi tính phân vị. Tất cả sáu lượt lưu 12/12, không từ chối hoặc lọc điểm nào. `peak_pending` là 1 ở cả sáu lượt.
+
+| Chặng | p50 / p95 ở 3 giây (ms) | p50 / p95 ở 1 giây (ms) |
+|---|---:|---:|
+| Chờ đến collector | 1,31 / 3,90 | 1,53 / 8,76 |
+| Nhận đến append | 1,63 / 4,40 | 1,86 / 8,86 |
+| Ghi DAO | 6,85 / 18,90 | 10,72 / 32,62 |
+| Append đầy đủ | 13,81 / 33,61 | 23,03 / 53,94 |
+| Nhận đến lưu | 15,17 / 34,81 | 24,83 / 54,97 |
+| Nhận đến ViewModel | 121,91 / 214,99 | 147,33 / 290,41 |
+| Nhận đến lượt vẽ | 112,51 / 196,81 | 149,35 / 241,21 |
+
+Tốc độ quan sát từ 11 khoảng cấp mẫu tới khi lượt cuối đã ổn định là khoảng 0,33 và 0,98–0,99 điểm/giây. Đó là mức tải đã kiểm chứng, chưa xác định công suất tối đa. CPU tiến trình gồm service, Room, bản đồ và instrumentation, khoảng 718–726 ms CPU mỗi giây tường ở nhịp 3 giây và 1.645–1.727 ms ở nhịp 1 giây. PSS cuối khoảng 137–140 MiB ở cả hai cấu hình. p95 thời lượng frame ở mức cửa sổ dao động 110–114 ms và 115–120 ms tương ứng. Kết quả frame chịu ảnh hưởng của emulator đồ họa phần mềm, gồm các frame vẽ trong toàn bộ khoảng phát lại và chưa ghép với từng điểm GPS.
+
+## Đối chứng lặp lại trên cùng APK
+
+Biến thể legacy tái hiện đường đọc đầy đủ và chuyển đổi qua các danh sách trung gian. Biến thể projected đọc hai cột tọa độ. Hai biến thể giữ cùng service, tần suất 3 giây và mã vẽ. Mỗi lượt phát 8 điểm, bỏ 4 điểm khởi động khỏi các phân vị. Cả 22 lượt đều lưu đủ 8/8, không từ chối hoặc lọc điểm nào. Giá trị pending lớn nhất là 1.
+
+| Điểm cuối phiên | Lượt mỗi biến thể | p50 / p95 đến ViewModel legacy (ms) | projected (ms) | p50 / p95 đến lượt vẽ legacy (ms) | projected (ms) |
+|---:|---:|---:|---:|---:|---:|
+| 600 | 3 | 28,71 / 220,14 | 45,17 / 253,66 | 42,29 / 202,32 | 67,74 / 219,88 |
+| 1.200 | 5 | 84,49 / 186,59 | 92,94 / 213,53 | 75,62 / 182,66 | 113,11 / 204,19 |
+| 2.400 | 3 | 146,92 / 269,21 | 157,22 / 210,35 | 125,76 / 262,42 | 143,47 / 202,26 |
+
+Các phân vị gộp từ 12, 20 và 12 điểm đo mỗi biến thể. Ở 1.200 điểm, p50 đến lượt vẽ giữa các lượt dao động 39,87–159,00 ms với legacy và 41,95–160,48 ms với projected. Các lượt lặp không tái hiện mức p95 531,19 → 121,66 ms ở lượt chính lịch sử. Projected có p95 thấp hơn ở cỡ 2.400, trong khi p50 tăng ở cả ba cỡ. Kết quả cho thấy độ trễ giao diện thay đổi theo lượt và theo cỡ tuyến trên emulator.
+
+Phép đo riêng thao tác đọc Room và chuyển đổi tọa độ dùng 30 mẫu mỗi biến thể sau khởi động, xen kẽ thứ tự trong cùng tiến trình và kiểm tra toàn bộ tọa độ đầu ra bằng nhau.
+
+| Điểm | p50 legacy (ms) | p50 projected (ms) |
+|---:|---:|---:|
+| 600 | 7,23 | 4,77 |
+| 1.200 | 9,00 | 5,40 |
+| 2.400 | 10,47 | 5,84 |
+
+Trong phép đo cô lập, median giảm khoảng 34–44%. Số hàng đọc vẫn tăng theo độ dài tuyến. Phép đo này bao gồm Room và chuyển đổi dữ liệu, tách khỏi quan sát luồng, lập lịch cập nhật bản đồ và vẽ.
+
+Dữ liệu tái phân tích cho 22 lượt đối chứng và 6 lượt đổi nhịp gồm [248 mẫu](evaluation-samples.csv), [phân vị tổng hợp](evaluation-summary.csv) và [số liệu từng lượt](evaluation-runs.txt).

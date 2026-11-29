@@ -18,3 +18,9 @@ A và B dùng cùng bộ 5 điểm hợp lệ, với lượt ghi thứ hai bị 
 - Ca nạp sẵn tuyến kiểm tra chi phí cập nhật khi có nhiều điểm, còn thời lượng và mức tiêu thụ năng lượng cần phiên chạy thực.
 - Có thể báo lượng công việc giảm từ truy vấn và số cột đọc. Cải thiện độ trễ chỉ được kết luận khi các lượt lặp trong điều kiện tương đương cho thấy hiệu ứng vượt dao động.
 - Chuẩn lưu đầy đủ tính từ các điểm đã được nhận vào hàng đợi và qua bộ lọc. Điểm bị từ chối trước đó và trường hợp tiến trình bị buộc dừng cần được báo riêng.
+
+## Cách kiểm chứng tác động riêng của truy vấn
+
+Đo đối chứng trên cùng APK theo hai tầng. Tầng đầu chạy trọn đường GPS đến bản đồ để đánh giá tác động quan sát được. Tầng thứ hai bỏ giao diện và đo một lần lấy danh sách qua DAO Room và ánh xạ tọa độ. Hai truy vấn đọc cùng dữ liệu trong cùng cơ sở dữ liệu, cùng cỡ tuyến và cùng thứ tự thời gian. Đảo thứ tự chạy, loại sáu lượt khởi động trước khi tính p50 của 30 mẫu mỗi biến thể. Tầng thứ hai còn bao gồm thiết lập và hủy collection Flow, do đó phản ánh lần lấy danh sách qua Room trong kịch bản đo.
+
+Báo p50/p95 cùng miền p50 theo lượt của benchmark trọn đường. Không coi mỗi fix trong một phiên là một lần lặp độc lập. Số trung vị của truy vấn cô lập và các cột đọc giúp đánh giá tác động của thay đổi dữ liệu ngay cả khi thời gian đến bản đồ chịu tải đồ họa.

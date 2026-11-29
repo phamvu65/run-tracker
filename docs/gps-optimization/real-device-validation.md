@@ -18,3 +18,12 @@ Trạng thái hiện tại là **Pending Manual Validation**. Máy đo tự đ�
 | Commit | Thiết bị / Android | Kịch bản | Lượt | Màn hình | Thời gian | Quãng đường tham chiếu / ghi được | Tuyến đứt | Năng lượng và phương pháp | Ghi chú |
 |---|---|---|---:|---|---|---|---|---|---|
 | | | | | | | | | | |
+
+Dùng hai chế độ tự động để thu số liệu trên điện thoại kiểm thử. Chọn serial của thiết bị vật lý đã được phép chạy test.
+
+```powershell
+.\docs\gps-optimization\run-gps-benchmark.ps1 -Device SERIAL -Mode Frequency -Repeats 3 -Points 24
+.\docs\gps-optimization\run-gps-benchmark.ps1 -Device SERIAL -Mode Long -Minutes 30
+```
+
+Các lệnh phát GPS tổng hợp và ghi CSV trong `app/build/gps-research`. Chúng cấp quyền vị trí cho bản debug, tắt màn hình trong ca Long rồi bật lại ở cuối. Dùng cùng thiết bị để chạy thêm bản đối chứng và một buổi ngoài trời. Đo pin bằng công cụ hỗ trợ trên điện thoại khi thật sự cần kết luận năng lượng, ngoài phép đo CPU/PSS do kịch bản tự động cung cấp.

@@ -13,8 +13,10 @@ RunTracker nhận dòng điểm GPS liên tục trong lúc người dùng chạy
 | 5 điểm, chốt khi ghi điểm thứ hai bị giữ | Bản A lưu 1/5. Bản B và C lưu 5/5. |
 | 512 lượt gửi khi bộ ghi bị giữ | Hàng đợi nhận 66 và từ chối 446. Chốt lưu 66/66 điểm đã nhận theo đúng thứ tự, với quãng đường khớp dữ liệu. |
 | Mốc tuyến 600, 1.200, 2.400 điểm | B và C đều lưu đủ 24/24 điểm mới ở mỗi ca. C giảm cột đọc mỗi hàng từ 8 xuống 2. |
-| Quan sát độ trễ ở cỡ 1.200 điểm | p95 đến lượt vẽ từ 531 ms ở lượt B chính xuống 122 ms ở lượt C chính. Mỗi cấu hình chỉ có một lượt chính. |
+| Đọc Room và chuyển đổi tọa độ | p50 legacy → projected là 7,23 → 4,77 ms ở 600 điểm, 9,00 → 5,40 ms ở 1.200 điểm và 10,47 → 5,84 ms ở 2.400 điểm. Kết quả tọa độ trùng khớp trong phép đo cô lập. |
+| Độ trễ giao diện khi lặp | 22 lượt trên cùng APK. Ở 1.200 điểm, p95 đến lượt vẽ là 182,66 → 204,19 ms. Mức giảm từ 531,19 xuống 121,66 ms ở lượt lịch sử không lặp lại. |
+| Nhịp 3 giây và 1 giây | Sáu lượt lưu đủ 72/72 điểm. P95 đến Room lần lượt là 34,81 và 54,97 ms. Tải chờ lớn nhất là một điểm ở cả hai nhịp. |
 
 Các số trên có thể trình bày cùng [quy trình thực nghiệm](research-methodology.md), [quyết định kỹ thuật](optimization-decisions.md) và [bảng số liệu, mẫu thô](benchmark-results.md).
 
-Chưa có đủ lượt lặp trong môi trường ổn định để quy toàn bộ chênh lệch độ trễ cho truy vấn mới. Kết quả tính toàn vẹn áp dụng cho thao tác chốt bình thường và điểm đã được hàng đợi tiếp nhận. Phép đo ngoài trời, năng lượng trên điện thoại và độ trễ frame thực tế vẫn cần xác minh.
+Kết quả về truy vấn áp dụng cho chặng đọc dữ liệu và chuyển đổi trên emulator. Lượt vẽ và thời lượng frame cấp cửa sổ có mốc đo riêng. Chưa liên kết được từng điểm với frame thực sự xuất hiện. Kết quả toàn vẹn áp dụng cho thao tác chốt bình thường và các điểm đã được tiếp nhận. Phép đo ngoài trời và năng lượng trên điện thoại vẫn cần xác minh.
