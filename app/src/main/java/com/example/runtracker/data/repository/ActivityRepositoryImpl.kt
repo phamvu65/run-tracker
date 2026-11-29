@@ -7,6 +7,7 @@ import com.example.runtracker.di.IoDispatcher
 import com.example.runtracker.domain.model.Activity
 import com.example.runtracker.domain.model.ActivityDetail
 import com.example.runtracker.domain.model.ActivityLap
+import com.example.runtracker.domain.model.GeoPoint
 import com.example.runtracker.domain.model.HeartRateSample
 import com.example.runtracker.domain.model.RoutePoint
 import com.example.runtracker.domain.repository.ActivityRepository
@@ -33,6 +34,9 @@ class ActivityRepositoryImpl @Inject constructor(
 
     override fun observeRoutePoints(activityId: String): Flow<List<RoutePoint>> =
         activityDao.observeRoutePoints(activityId).map { list -> list.map { it.toDomain() } }
+
+    override fun observeRouteTrace(activityId: String): Flow<List<GeoPoint>> =
+        activityDao.observeRouteTrace(activityId)
 
     override fun observeLaps(activityId: String): Flow<List<ActivityLap>> =
         activityDao.observeLaps(activityId).map { list -> list.map { it.toDomain() } }

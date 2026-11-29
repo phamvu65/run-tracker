@@ -11,6 +11,7 @@ import com.example.runtracker.data.local.entity.ActivityEntity
 import com.example.runtracker.data.local.entity.ActivityLapEntity
 import com.example.runtracker.data.local.entity.HeartRateSampleEntity
 import com.example.runtracker.data.local.entity.RoutePointEntity
+import com.example.runtracker.domain.model.GeoPoint
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -66,6 +67,9 @@ interface ActivityDao {
 
     @Query("SELECT * FROM route_points WHERE activityId = :activityId ORDER BY timestamp ASC")
     fun observeRoutePoints(activityId: String): Flow<List<RoutePointEntity>>
+
+    @Query("SELECT latitude, longitude FROM route_points WHERE activityId = :activityId ORDER BY timestamp ASC")
+    fun observeRouteTrace(activityId: String): Flow<List<GeoPoint>>
 
     /** Ghi đè các cột (chỉ dùng để hiệu chỉnh lại altitude — xem `CorrectElevationUseCase`), khớp theo id. */
     @Update

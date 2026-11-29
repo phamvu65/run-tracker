@@ -123,8 +123,8 @@ class GpsPipelineBenchmarkTest {
     }, Dispatchers.IO)
 
     @BindValue @JvmField val repository: ActivityRepository = object : ActivityRepository by delegate {
-        override fun observeRoutePoints(activityId: String) =
-            delegate.observeRoutePoints(activityId).onEach {
+        override fun observeRouteTrace(activityId: String) =
+            delegate.observeRouteTrace(activityId).onEach {
                 traceEmissions.incrementAndGet()
                 traceRows.addAndGet(it.size)
             }

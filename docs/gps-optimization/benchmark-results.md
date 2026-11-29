@@ -13,3 +13,17 @@ Cả ba ca chốt phiên trong bộ hồi quy cũng đạt. Mẫu tổng hợp c
 Room phát 27 lần mỗi ca, gồm phát xạ đầu và cập nhật liên quan đến khởi tạo hoặc chốt. Số phần tử tăng khoảng bốn lần khi tuyến tăng từ 600 lên 2.400 điểm. Điều này xác nhận lượng dữ liệu phát và chuyển đổi lặp lại tăng theo chiều dài. Thời gian từ callback đến append thấp so với chu kỳ 3 giây trên tải đều, nên số đo hiện có chưa cho thấy hàng đợi làm chậm ghi.
 
 p95 đến lượt vẽ dao động giữa các lượt và không tăng theo chiều dài trong ba ca. Lượt thử riêng 1.200 điểm cho p95 khoảng 718 ms trong lúc emulator có thông báo System UI không phản hồi. Các mốc ViewModel và lượt vẽ được ghi từ hai observer khác nhau, nên thứ tự timestamp có thể khác nhau. Không suy ra riêng thời gian vẽ bằng cách lấy hiệu hai p95. Cần môi trường đo ổn định hơn để kết luận mức cải thiện latency, jank hoặc pin.
+
+## Đối chứng B và C
+
+C cho luồng bản đồ đọc trực tiếp tọa độ qua Room. Cả ba ca giữ cùng lượng điểm và nhịp cấp GPS. Hai bản đều lưu đủ 24/24 điểm mới mỗi ca với 24 lượt gọi ghi và cùng số hàng phát lại.
+
+| Cỡ tuyến | p95 đến lưu B → C (ms) | p95 đến ViewModel B → C (ms) | p95 đến lượt vẽ B → C (ms) | Chốt B → C (ms) |
+|---:|---:|---:|---:|---:|
+| 600 | 27,26 → 33,74 | 560,35 → 187,59 | 590,71 → 176,45 | 1.715,98 → 1.149,15 |
+| 1.200 | 41,83 → 41,44 | 560,08 → 135,49 | 531,19 → 121,66 | 2.151,78 → 1.429,90 |
+| 2.400 | 115,28 → 60,54 | 501,50 → 264,37 | 452,59 → 234,55 | 2.172,93 → 1.972,35 |
+
+Mẫu C nằm trong [projected-long.csv](projected-long.csv). C đạt lại ba ca hồi quy chốt phiên, tạm dừng/tiếp tục và hủy.
+
+C chỉ đọc hai cột thay vì tám cột trên mỗi hàng cho luồng bản đồ, giảm 75% số giá trị cột yêu cầu trên cùng số hàng. Hai lần chuyển qua danh sách trung gian được bỏ. Mức giảm công việc này có thể kiểm tra từ truy vấn Room và mã luồng dữ liệu. Cả ba lượt C có p95 đến lượt vẽ thấp hơn B trong phép đo này. Mỗi cấu hình mới có một lượt chính, môi trường đồ họa phần mềm có dao động và thao tác ghi cũng thay đổi thời gian dù dùng cùng mã. Vì vậy chưa thể quy toàn bộ chênh lệch độ trễ cho truy vấn mới hoặc kết luận về CPU, RAM, jank hay pin trên điện thoại thật.

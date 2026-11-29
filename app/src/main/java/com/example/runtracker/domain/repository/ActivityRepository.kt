@@ -3,9 +3,11 @@ package com.example.runtracker.domain.repository
 import com.example.runtracker.domain.model.Activity
 import com.example.runtracker.domain.model.ActivityDetail
 import com.example.runtracker.domain.model.ActivityLap
+import com.example.runtracker.domain.model.GeoPoint
 import com.example.runtracker.domain.model.HeartRateSample
 import com.example.runtracker.domain.model.RoutePoint
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.time.Instant
 
 /**
@@ -19,6 +21,9 @@ interface ActivityRepository {
     fun observeActivity(activityId: String): Flow<Activity?>
 
     fun observeRoutePoints(activityId: String): Flow<List<RoutePoint>>
+
+    fun observeRouteTrace(activityId: String): Flow<List<GeoPoint>> =
+        observeRoutePoints(activityId).map { points -> points.map { GeoPoint(it.latitude, it.longitude) } }
 
     fun observeLaps(activityId: String): Flow<List<ActivityLap>>
 

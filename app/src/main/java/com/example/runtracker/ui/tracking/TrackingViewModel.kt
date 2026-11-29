@@ -70,8 +70,7 @@ class TrackingViewModel @Inject constructor(
             if (id == null) {
                 flowOf(emptyList())
             } else {
-                repository.observeRoutePoints(id)
-                    .map { points -> points.map { GeoPoint(it.latitude, it.longitude) } }
+                repository.observeRouteTrace(id)
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
