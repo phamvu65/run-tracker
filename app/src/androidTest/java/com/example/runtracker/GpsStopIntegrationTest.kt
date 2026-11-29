@@ -106,6 +106,8 @@ class GpsStopIntegrationTest {
 
             LocationTrackingService.stop(context)
             source.stopped.receive()
+            assertTrue("Fix arriving after Stop must be rejected as closed",
+                producer.trySend(LocationEvent.Fix(fix(5))).isClosed)
             val beforeRelease = delegate.getRoutePoints(id)
             assertEquals(listOf(base), beforeRelease.map { it.timestamp.toEpochMilli() })
             assertNull(session.justFinishedActivityId.value)
@@ -220,6 +222,23 @@ class GpsStopIntegrationTest {
             assertEquals(expected.map(::latitude), points.map { it.latitude })
             val activity = requireNotNull(delegate.getActivity(id))
             assertEquals(RunAggregator.fromPoints(points).distanceMeters, activity.distanceMeters, 0.001)
+            session.state.first { it.status == TrackingStatus.IDLE }
+        }
+    }
+
+    @Test fun validFixRestoresSignalAfterAnIntervalWithoutGps(): Unit = runBlocking {
+        withTimeout(60_000) {
+            val (id, producer) = startRecording()
+            assertTrue(session.state.value.gpsSignalOk)
+            // Let the real service ticker mark a previously valid signal stale.
+            withTimeout(20_000) { session.state.first { !it.gpsSignalOk } }
+            releaseWrite.complete(Unit)
+            send(producer, 1)
+            session.state.first { it.pointCount == 2 && it.gpsSignalOk }
+
+            LocationTrackingService.stop(context)
+            session.justFinishedActivityId.first { it == id }
+            assertEquals(listOf(base, base + 3_000), timestamps(id))
             session.state.first { it.status == TrackingStatus.IDLE }
         }
     }
