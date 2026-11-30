@@ -17,6 +17,8 @@ RunTracker nhận dòng điểm GPS liên tục trong lúc người dùng chạy
 | Độ trễ giao diện khi lặp | 22 lượt trên cùng APK. Ở 1.200 điểm, p95 đến lượt vẽ là 182,66 → 204,19 ms. Mức giảm từ 531,19 xuống 121,66 ms ở lượt lịch sử không lặp lại. |
 | Nhịp 3 giây và 1 giây | Sáu lượt lưu đủ 72/72 điểm. P95 đến Room lần lượt là 34,81 và 54,97 ms. Tải chờ lớn nhất là một điểm ở cả hai nhịp. |
 
+| Phiên 30 phút tắt màn hình | Room lưu 601/601 điểm theo thứ tự. p95 đến lưu 39,44 ms, p99 85,97 ms, pending tối đa 1 và Finish 774,61 ms. |
+
 Các số trên có thể trình bày cùng [quy trình thực nghiệm](research-methodology.md), [quyết định kỹ thuật](optimization-decisions.md) và [bảng số liệu, mẫu thô](benchmark-results.md).
 
 Kết quả về truy vấn áp dụng cho chặng đọc dữ liệu và chuyển đổi trên emulator. Lượt vẽ và thời lượng frame cấp cửa sổ có mốc đo riêng. Chưa liên kết được từng điểm với frame thực sự xuất hiện. Kết quả toàn vẹn áp dụng cho thao tác chốt bình thường và các điểm đã được tiếp nhận. Phép đo ngoài trời và năng lượng trên điện thoại vẫn cần xác minh.

@@ -71,3 +71,19 @@ Phép đo riêng thao tác đọc Room và chuyển đổi tọa độ dùng 30 
 Trong phép đo cô lập, median giảm khoảng 34–44%. Số hàng đọc vẫn tăng theo độ dài tuyến. Phép đo này bao gồm Room và chuyển đổi dữ liệu, tách khỏi quan sát luồng, lập lịch cập nhật bản đồ và vẽ.
 
 Dữ liệu tái phân tích cho 22 lượt đối chứng và 6 lượt đổi nhịp gồm [248 mẫu](evaluation-samples.csv), [phân vị tổng hợp](evaluation-summary.csv) và [số liệu từng lượt](evaluation-runs.txt).
+
+## Phiên 30 phút theo thời gian thực, màn hình tắt
+
+Emulator API 36, APK debug, foreground service và Room thật, nguồn GPS tổng hợp cấp đều mỗi 3 giây từ tuyến rỗng. Không gắn ViewModel hay bản đồ trong ca này. Thời lượng cấp điểm là 1.800,04 giây. Room lưu đủ 601/601 điểm theo thứ tự timestamp, với 601 lần ghi DAO, không từ chối và không lọc. Giá trị pending lớn nhất là 1, về 0 trước khi chốt. Tốc độ cấp và lưu duy trì khoảng 0,33 điểm/giây. Từ yêu cầu Finish đến tín hiệu hoàn tất mất 774,61 ms sau khi tải đã ổn định.
+
+| Chặng | p50 (ms) | p95 (ms) | p99 (ms) |
+|---|---:|---:|---:|
+| Chờ đến collector | 1,34 | 3,43 | 7,76 |
+| Nhận đến append | 1,74 | 4,14 | 14,18 |
+| Ghi DAO | 7,22 | 20,54 | 47,88 |
+| Append đầy đủ | 13,56 | 34,86 | 76,80 |
+| Nhận đến lưu | 15,35 | 39,44 | 85,97 |
+
+Phân vị tính trên 597 điểm sau khởi động. Chia phiên thành ba khoảng 10 phút, p95 từ nhận đến lưu lần lượt là 31,44, 50,56 và 28,21 ms. CPU tiến trình tích lũy 51,15 giây, tương đương trung bình khoảng 2,84% thời gian của một lõi trong điều kiện đo. PSS lấy 12 mẫu, từ 117,77 MiB lúc đầu xuống 108,88 MiB ở cuối, với khoảng quan sát 108,10–117,77 MiB. Ca này chưa cho thấy bộ nhớ tăng theo thời gian. PSS lấy mẫu có thể bỏ qua đỉnh ngắn giữa hai lần đo. Đoạn mã chạy trong tiến trình gồm cả instrumentation. Kết quả màn hình tắt trên emulator chỉ xác nhận hành vi của foreground service trong kịch bản kiểm thử.
+
+Dữ liệu gồm [mẫu độ trễ](real-time-30m.csv), [mẫu CPU và PSS](real-time-30m-resources.csv) và [tổng hợp lượt đo](real-time-30m-summary.txt).
