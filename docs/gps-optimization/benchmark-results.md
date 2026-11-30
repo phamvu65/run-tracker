@@ -87,3 +87,21 @@ Emulator API 36, APK debug, foreground service và Room thật, nguồn GPS tổ
 Phân vị tính trên 597 điểm sau khởi động. Chia phiên thành ba khoảng 10 phút, p95 từ nhận đến lưu lần lượt là 31,44, 50,56 và 28,21 ms. CPU tiến trình tích lũy 51,15 giây, tương đương trung bình khoảng 2,84% thời gian của một lõi trong điều kiện đo. PSS lấy 12 mẫu, từ 117,77 MiB lúc đầu xuống 108,88 MiB ở cuối, với khoảng quan sát 108,10–117,77 MiB. Ca này chưa cho thấy bộ nhớ tăng theo thời gian. PSS lấy mẫu có thể bỏ qua đỉnh ngắn giữa hai lần đo. Đoạn mã chạy trong tiến trình gồm cả instrumentation. Kết quả màn hình tắt trên emulator chỉ xác nhận hành vi của foreground service trong kịch bản kiểm thử.
 
 Dữ liệu gồm [mẫu độ trễ](real-time-30m.csv), [mẫu CPU và PSS](real-time-30m-resources.csv) và [tổng hợp lượt đo](real-time-30m-summary.txt).
+
+## Phiên 60 phút theo đồng hồ Android, màn hình tắt
+
+Chạy cùng APK debug, nhịp 3 giây và luồng không gắn bản đồ trên AVD tạm API 36.1, đồ họa phần mềm. Android ghi 3.600,05 giây trong cửa sổ cấp điểm. Windows ngủ khoảng 14 phút 38 giây giữa lượt. Instrumentation báo 4.478,395 giây cho cả bài. Vì vậy đây là lượt phát theo nhịp thời gian thực trong Android có gián đoạn máy chủ, với khoảng 74 phút 38 giây theo thời gian tường. Hai phiên dùng hai lần khởi động emulator và điều kiện máy chủ khác nhau. Các số dưới đây mô tả từng lượt.
+
+Room lưu 1.201/1.201 điểm theo đúng thứ tự timestamp, với 1.201 lượt ghi DAO, không lọc hoặc từ chối. Tải chờ tối đa một điểm, về 0 trước Finish. Finish sau khi tải ổn định mất 474,56 ms.
+
+| Chặng | p50 (ms) | p95 (ms) | p99 (ms) |
+|---|---:|---:|---:|
+| Chờ đến collector | 0,81 | 2,32 | 8,02 |
+| Nhận đến append | 0,96 | 2,62 | 8,27 |
+| Ghi DAO | 4,05 | 20,13 | 62,03 |
+| Append đầy đủ | 9,64 | 33,13 | 101,36 |
+| Nhận đến lưu | 10,70 | 34,78 | 133,74 |
+
+Trên 1.197 điểm đã làm nóng, p95 từ nhận đến lưu theo sáu khoảng 10 phút là 134,52, 18,26, 19,10, 34,05, 27,44 và 17,49 ms. CPU tiến trình tích lũy 48,39 giây, tương đương 1,34% thời gian một lõi tính theo thời lượng Android. PSS đầu và cuối trong tổng hợp là 111,96 và 106,45 MiB. Log cuối còn 20 mẫu tài nguyên từ phút 6, trong khoảng 103,19–106,45 MiB. Log vòng đã không giữ hai bản ghi đầu. Các số tổng hợp và mẫu còn lại không cho thấy PSS tăng theo thời gian trong lượt này. CPU/PSS đo cả instrumentation và chỉ mô tả phiên trên emulator.
+
+Dữ liệu gồm [1.201 mẫu độ trễ](real-time-60m.csv), [mẫu tài nguyên còn trong log](real-time-60m-resources.csv) và [tổng hợp lượt đo](real-time-60m-summary.txt).

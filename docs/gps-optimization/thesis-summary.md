@@ -16,8 +16,8 @@ RunTracker nhận dòng điểm GPS liên tục trong lúc người dùng chạy
 | Đọc Room và chuyển đổi tọa độ | p50 legacy → projected là 7,23 → 4,77 ms ở 600 điểm, 9,00 → 5,40 ms ở 1.200 điểm và 10,47 → 5,84 ms ở 2.400 điểm. Kết quả tọa độ trùng khớp trong phép đo cô lập. |
 | Độ trễ giao diện khi lặp | 22 lượt trên cùng APK. Ở 1.200 điểm, p95 đến lượt vẽ là 182,66 → 204,19 ms. Mức giảm từ 531,19 xuống 121,66 ms ở lượt lịch sử không lặp lại. |
 | Nhịp 3 giây và 1 giây | Sáu lượt lưu đủ 72/72 điểm. P95 đến Room lần lượt là 34,81 và 54,97 ms. Tải chờ lớn nhất là một điểm ở cả hai nhịp. |
-
 | Phiên 30 phút tắt màn hình | Room lưu 601/601 điểm theo thứ tự. p95 đến lưu 39,44 ms, p99 85,97 ms, pending tối đa 1 và Finish 774,61 ms. |
+| Phiên 60 phút tắt màn hình | Room lưu 1.201/1.201 điểm theo thứ tự. p95 đến lưu 34,78 ms, p99 133,74 ms, pending tối đa 1 và Finish 474,56 ms. Lượt có gián đoạn ngủ máy chủ khoảng 14 phút 38 giây. |
 
 Các số trên có thể trình bày cùng [quy trình thực nghiệm](research-methodology.md), [quyết định kỹ thuật](optimization-decisions.md) và [bảng số liệu, mẫu thô](benchmark-results.md).
 
