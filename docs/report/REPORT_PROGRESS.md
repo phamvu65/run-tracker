@@ -9,3 +9,7 @@
 - Giai đoạn 5: đã lưu Chương 3, công thức và bảng. Tiếp theo tính lại các phân vị, dựng biểu đồ và kiểm tra ngoại lệ môi trường.
 - Giai đoạn 6: đã lưu kết luận, tài liệu tham khảo, phụ lục và dòng log chọn lọc.
 - Chương 2–3 có tám sơ đồ, sáu biểu đồ và hai ảnh emulator thật. Kiểm tra lại 248 mẫu và các phân vị biểu đồ khớp CSV tổng hợp. Ca chụp bản đồ đạt 1/1.
+- Giai đoạn 7: đã dựng bản Word A4 39 trang với 15 chú thích hình, 16 chú thích bảng, 19 tài liệu tham khảo và ba trường mục lục/danh mục được cập nhật trong Word.
+- Giai đoạn 8: đã kiểm tra toàn bộ trang render, đối chiếu số trang của mục lục/danh mục, rà mã trích dẫn và bỏ tên người dùng trong metadata trước khi phát hành. Render sau dọn metadata giống từng pixel với bản đã kiểm tra.
+- Kiểm thử đợt báo cáo: assembleDebug, lintDebug và testDebugUnitTest chạy thành công. Ca instrumented mapWith600Points dùng để lấy ảnh đạt 1/1. Kết quả nghiên cứu chính giữ nguyên dữ liệu tại 6d9433f.
+- Còn lại trước khi nộp: điền nhóm, tên, mã sinh viên và lớp. Kết quả trên điện thoại, đo ngoài trời, profiler và đo frame trình bày không nằm trong dữ liệu báo cáo.

@@ -61,7 +61,7 @@ def diagram(name, rows, footer=None):
             x=35+stride*(j+.5)
             y=top+105
             box(d,x,y,width,119,label,sub)
-            if j:
+            if j and heading != "KẾT QUẢ PHÂN LOẠI":
                 arrow(d,(x-stride+width/2+3,y),(x-width/2-7,y))
     if footer:
         center(d,(700,image.height-40),footer,UI(28),GRAY)
