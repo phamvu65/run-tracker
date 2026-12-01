@@ -6,3 +6,6 @@
 - Còn thiếu thông tin nhóm, sinh viên và lớp. GPS tổng hợp trên emulator là phạm vi thực nghiệm. Chờ xác định ảnh giao diện thực và ảnh profiler có thể sử dụng.
 - Giai đoạn 3: đã lưu lời mở đầu, Chương 1, mô hình phụ thuộc, phạm vi và yêu cầu kiểm chứng.
 - Giai đoạn 4: đã lưu cơ sở lý thuyết, thiết kế, trình tự Finish và đối chiếu truy vấn. Các trích đoạn mã dựng trực tiếp từ Git ở bước tổng hợp.
+- Giai đoạn 5: đã lưu Chương 3, công thức và bảng. Tiếp theo tính lại các phân vị, dựng biểu đồ và kiểm tra ngoại lệ môi trường.
+- Giai đoạn 6: đã lưu kết luận, tài liệu tham khảo, phụ lục và dòng log chọn lọc.
+- Chương 2–3 có tám sơ đồ, sáu biểu đồ và hai ảnh emulator thật. Kiểm tra lại 248 mẫu và các phân vị biểu đồ khớp CSV tổng hợp. Ca chụp bản đồ đạt 1/1.
