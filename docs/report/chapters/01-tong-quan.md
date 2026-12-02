@@ -6,7 +6,7 @@ Chương này phân tích RunTracker như một hệ thống nhận sự kiện 
 
 Thiết bị di động tích hợp cảm biến vị trí, bản đồ và bộ nhớ lưu trữ nên có thể ghi lại các buổi chạy trong một ứng dụng. Dữ liệu vị trí là một chuỗi mẫu có timestamp, tọa độ và thông tin chất lượng. Số mẫu tăng theo thời lượng và phục vụ nhiều mục đích như tính quãng đường, hiển thị tương quan vị trí và lưu lịch sử hoạt động. Một điểm xuất hiện trên giao diện có thể vẫn cần được xác nhận bởi khâu lưu trữ.
 
-Trên Android, luồng chính xử lý sự kiện giao diện và callback được đăng ký cho looper chính. Công việc chạy lâu trên ngữ cảnh này có thể làm tăng độ trễ phản hồi. Chuyển phần tính toán sang ngữ cảnh khác giải phóng Main, nhưng các chặng vẫn chia sẻ CPU, bộ nhớ và cơ sở dữ liệu. Khi nhiều tác vụ tăng đồng thời, chi phí phối hợp và sao chép danh sách có thể làm giảm lợi ích của việc thêm worker. Định vị liên tục còn sử dụng năng lượng của thiết bị. Các hướng dẫn nền tảng xem độ chính xác, tần suất và thời gian hoạt động của yêu cầu vị trí là các yếu tố cần cân nhắc [1, 9, 15].
+Trên Android, luồng chính xử lý sự kiện giao diện và callback được đăng ký cho looper chính. Công việc chạy lâu trên ngữ cảnh này có thể làm tăng độ trễ phản hồi. Chuyển phần tính toán sang ngữ cảnh khác giải phóng Main, nhưng các chặng vẫn chia sẻ CPU, bộ nhớ và cơ sở dữ liệu. Khi nhiều tác vụ tăng đồng thời, chi phí phối hợp và sao chép danh sách có thể làm giảm lợi ích của việc thêm worker. Định vị liên tục còn sử dụng năng lượng của thiết bị. Các hướng dẫn nền tảng xem độ chính xác, tần suất và thời gian hoạt động của yêu cầu vị trí là các yếu tố cần cân nhắc.
 
 Tính toàn vẹn là điều kiện trước khi so sánh hiệu năng. Một hệ thống trả tín hiệu Kết thúc sớm có thể trông nhanh trong phép đo nhưng kết quả còn thiếu điểm. Thời điểm báo hoàn tất của đề tài gắn với điều kiện lưu và chốt thành công. Độ trễ được đánh giá ở các chặng có mốc quan sát riêng để phân biệt hàng đợi, thao tác ghi và hiển thị.
 
@@ -53,7 +53,7 @@ Với mỗi điểm, Eᵢ là việc gửi vào bộ đệm, Qᵢ là lúc colle
 
 Khi người dùng yêu cầu Kết thúc, gọi C là thời điểm kênh đóng, J là thời điểm collector kết thúc và S là thời điểm phát tín hiệu hoàn tất. Trình tự mục tiêu là C trước J, J trước S. Với một lần gửi thành công, nếu điểm qua bộ lọc và phiên chốt thành công, lượt lưu tương ứng phải hoàn thành trước S. Khi bộ đệm đầy hoặc kênh đã đóng, kết quả gửi cho biết điểm nằm ngoài tập đã tiếp nhận. Khi ghi lỗi, nhánh báo thành công không được sử dụng.
 
-Tầng ứng dụng quyết định các quan hệ trên và giới hạn lượng công việc chờ trong bộ nhớ. Các mục tiêu đo gồm giảm trễ ở chặng đủ bằng chứng và hạn chế xử lý dư thừa trong khi duy trì thứ tự. Việc phân lịch thread vật lý cho CPU vẫn thuộc hệ điều hành [1, 2].
+Tầng ứng dụng quyết định các quan hệ trên và giới hạn lượng công việc chờ trong bộ nhớ. Các mục tiêu đo gồm giảm trễ ở chặng đủ bằng chứng và hạn chế xử lý dư thừa trong khi duy trì thứ tự. Việc phân lịch thread vật lý cho CPU vẫn thuộc hệ điều hành.
 
 ## 1.5. Mục tiêu nghiên cứu
 

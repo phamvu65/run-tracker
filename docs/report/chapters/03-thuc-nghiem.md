@@ -53,7 +53,7 @@ Gọi S là số lần thử gửi, A là số lần đã tiếp nhận, F là s
 | Đến lượt vẽ | Từ lúc nhận điểm đến lượt vẽ khi lớp bản đồ đã có điểm mới | ms, trước thời điểm trình bày |
 | Finish | Gọi Stop đến tín hiệu hoàn tất | ms |
 | CPU, PSS và frame | CPU tiến trình, PSS lấy mẫu, FrameMetrics cửa sổ | CPU-ms, MiB, ms |
-{{note:Nguồn phương pháp đo GPS và tài liệu FrameMetrics [12].}}
+{{note:Nguồn phương pháp đo GPS và tài liệu FrameMetrics.}}
 
 Các observer và listener giao diện có ngữ cảnh khác nhau. Không lấy hiệu hai phân vị để suy ra chi phí một khâu. Đo đường riêng từ overlay đến trình bày cần ghép cùng bản cập nhật với khung hình tương ứng.
 
@@ -144,7 +144,7 @@ Hai nhịp chạy ba lượt mỗi nhịp, 12 điểm mỗi lượt, bỏ bốn 
 
 {{figure:3.5|frequency.png|P95 ở ba mốc khi thay đổi nhịp cấp|Dữ liệu ba lượt mỗi nhịp cho tuyến 1.200 điểm.}}
 
-CPU tiến trình khoảng 718–726 và 1.645–1.727 CPU-ms trên mỗi giây tường khi đổi từ 3 giây sang 1 giây. CPU gồm service, Room, bản đồ và instrumentation. PSS cuối khoảng 137–140 MiB ở hai nhóm. P95 thời lượng frame cấp cửa sổ khoảng 110–114 và 115–120 ms. Các kết quả này mô tả emulator đồ họa phần mềm dưới hai mức tải. Số báo cáo bị bỏ trong FrameMetrics khác với số frame bị rớt [12].
+CPU tiến trình khoảng 718–726 và 1.645–1.727 CPU-ms trên mỗi giây tường khi đổi từ 3 giây sang 1 giây. CPU gồm service, Room, bản đồ và instrumentation. PSS cuối khoảng 137–140 MiB ở hai nhóm. P95 thời lượng frame cấp cửa sổ khoảng 110–114 và 115–120 ms. Các kết quả này mô tả emulator đồ họa phần mềm dưới hai mức tải. Số báo cáo bị bỏ trong FrameMetrics khác với số frame bị rớt.
 
 {{table:3.9|Hai phiên dài tắt màn hình, nhịp 3 giây}}
 | Chỉ số | 30 phút | 60 phút theo Android |

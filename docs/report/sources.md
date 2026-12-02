@@ -18,4 +18,4 @@ Các đường dẫn ứng dụng dưới thư mục app/src/main/java/com/examp
 | Phiên dài | ../gps-optimization/real-time-30m.csv, real-time-60m.csv, các tệp resources và summary đi kèm | ad27ff5 và 6d9433f. Bộ dữ liệu 60 phút có ngủ máy chủ, log PSS còn từ phút 6. |
 | Tổng hợp hồi quy | ../gps-optimization/PROGRESS.md, app/build/gps-stop-baseline/gps-research-final-*.log, app/build/test-results/testDebugUnitTest | 221 JVM đạt, 1 bỏ qua và Android 7/7 đã ghi trong checkpoint. |
 | Thông số build | gradle/libs.versions.toml, app/build.gradle.kts | AGP 8.13.2, Kotlin 2.0.21, coroutines 1.9.0, Room 2.7.1, Location 21.3.0, osmdroid 6.1.20. |
-| Nguồn nền tảng và mẫu trình bày | references.md | Số tham khảo trong bản Word khớp danh sách. Logo được xác nhận theo hình trên bìa mẫu Nhóm 3. |
+| Nguồn nền tảng và mẫu trình bày | references.md | Danh mục trong bản Word giữ tên và liên kết, không đánh số. Logo được xác nhận theo hình trên bìa mẫu Nhóm 3. |

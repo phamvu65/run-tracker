@@ -287,11 +287,11 @@ for index,name in enumerate(("00-mo-dau.md","01-tong-quan.md","02-co-so-va-thiet
 p=doc.add_heading("TÀI LIỆU THAM KHẢO",1)
 p.paragraph_format.page_break_before=True
 for row in (HERE/"references.md").read_text(encoding="utf-8-sig").splitlines():
-    m=re.fullmatch(r"(\d+)\.\s+(.+?)(?:\s+(https?://\S+))?",row.strip())
+    m=re.fullmatch(r"(.+?)(?:\s+(https?://\S+))?",row.strip())
     if not m:
         continue
-    number,citation,url=m.groups()
-    p=line(f"[{number}] {citation}","ReferenceItem")
+    title,url=m.groups()
+    p=line(title,"ReferenceItem")
     if url:
         p.add_run(" ")
         external(p,"Truy cập nguồn",url)

@@ -21,3 +21,7 @@
 - Bản trên Git dùng bìa mẫu. Bản chỉnh sửa cho người dùng giữ trang bìa hiện có và được lưu trong tệp cục bộ riêng.
 
 - Bỏ các dấu dẫn [16] và [17] trong nội dung, giữ hồ sơ ở danh mục tài liệu tham khảo. Nền 334 ô bảng là màu trắng, tiêu đề vẫn in đậm. Đã render và kiểm tra 36 trang và 78 mục điều hướng của cả bản cá nhân và bản bìa mẫu.
+
+- Bỏ toàn bộ dấu trích dẫn dạng số khỏi bản Word và bỏ đánh số mục Tài liệu tham khảo. Giữ tên và đường dẫn của tài liệu.
+- Rà 26 mục và tiểu mục Chương 2. Bổ sung cách hoạt động, điều kiện áp dụng và đánh đổi của đa luồng, lập lịch, coroutine và đồng bộ, đồng thời làm rõ mối liên hệ với pipeline GPS.
+- Đã kiểm tra bản cá nhân và bản bìa mẫu, mỗi bản 40 trang, 78 mục điều hướng và 334 ô nền trắng. Kiểm tra build debug, lint và JVM đạt. Số liệu thực nghiệm dùng dữ liệu đã xác minh, bảng và hình giữ đủ nội dung.
