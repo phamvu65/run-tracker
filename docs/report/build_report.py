@@ -25,7 +25,6 @@ args = parser.parse_args()
 doc = Document()
 styles = doc.styles
 black = RGBColor(20,20,20)
-pale = "EAF0F4"
 
 def elem(tag, **attrs):
     node = OxmlElement("w:" + tag)
@@ -170,8 +169,7 @@ def table(rows,widths=None):
             p.alignment=WD_ALIGN_PARAGRAPH.RIGHT if re.fullmatch(r"[0-9.,/% +→–-]+",value) else WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.keep_with_next=i==0
             p.add_run(value).bold=i==0
-            if i==0:
-                cell._tc.get_or_add_tcPr().append(elem("shd",fill=pale))
+            cell._tc.get_or_add_tcPr().append(elem("shd",val="clear",color="auto",fill="FFFFFF"))
     return t
 
 def similar_screens():
@@ -187,6 +185,7 @@ def similar_screens():
     t.rows[0]._tr.get_or_add_trPr().append(elem("cantSplit"))
     for cell, (name, label) in zip(t.rows[0].cells, files):
         cell.width = Cm(8)
+        cell._tc.get_or_add_tcPr().append(elem("shd",val="clear",color="auto",fill="FFFFFF"))
         p = cell.paragraphs[0]
         p.style = "SmallNote"
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER

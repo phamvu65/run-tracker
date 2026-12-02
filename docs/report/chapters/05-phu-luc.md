@@ -20,4 +20,4 @@ Với phiên dài, bắt đầu từ tuyến rỗng, tắt màn hình và cấp 
 | evaluation-runs.txt | Tổng hợp lượt, thời gian, lưu, từ chối, CPU, PSS và khung hình |
 | real-time-30m.csv, real-time-60m.csv | Độ trễ từng điểm trong hai phiên dài |
 | real-time-*-resources.csv và *-summary.txt | Mẫu tài nguyên và tổng hợp phiên |
-{{note:Dữ liệu và điều kiện đo có trong hồ sơ kết quả thực nghiệm [17].}}
+{{note:Dữ liệu và điều kiện đo có trong hồ sơ kết quả thực nghiệm.}}

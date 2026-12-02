@@ -12,9 +12,9 @@ Tính toàn vẹn là điều kiện trước khi so sánh hiệu năng. Một h
 
 ## 1.2. Tổng quan ứng dụng RunTracker
 
-RunTracker có màn hình ghi hoạt động chạy bộ. Dịch vụ theo dõi giữ vòng đời phiên, nhận vị trí từ Google Play services và cập nhật trạng thái. Điểm hợp lệ được ghi vào Room. Lớp truy cập dữ liệu cung cấp tọa độ cho lớp trạng thái giao diện. Đường chạy được vẽ trên bản đồ osmdroid trong màn hình Compose. Hình 1.1 thể hiện các thành phần chính [16].
+RunTracker có màn hình ghi hoạt động chạy bộ. Dịch vụ theo dõi giữ vòng đời phiên, nhận vị trí từ Google Play services và cập nhật trạng thái. Điểm hợp lệ được ghi vào Room. Lớp truy cập dữ liệu cung cấp tọa độ cho lớp trạng thái giao diện. Đường chạy được vẽ trên bản đồ osmdroid trong màn hình Compose. Hình 1.1 thể hiện các thành phần chính.
 
-{{figure:1.1|architecture.png|Các thành phần liên quan đến ghi tuyến trong RunTracker|Sơ đồ kiến trúc pipeline GPS của RunTracker [16].}}
+{{figure:1.1|architecture.png|Các thành phần liên quan đến ghi tuyến trong RunTracker|Sơ đồ kiến trúc pipeline GPS của RunTracker.}}
 
 Dịch vụ theo dõi nhận điểm, chuyển sang chặng lọc và lưu, rồi cập nhật trạng thái sau khi ghi thành công. Chặng hiển thị quan sát dữ liệu đã lưu và chuyển tọa độ lên bản đồ. Các lệnh Bắt đầu, Tạm dừng, Tiếp tục, Kết thúc và Hủy đi từ giao diện đến dịch vụ theo dõi. Phép thử thay nguồn vị trí bằng dữ liệu tổng hợp, đồng thời sử dụng dịch vụ, bộ lọc và cơ sở dữ liệu của ứng dụng.
 
@@ -24,15 +24,15 @@ Chỉ số chạy được cập nhật từ các cặp điểm hợp lệ liên
 
 ### 1.3.1. Đường đi của một điểm trước khi tối ưu
 
-Hình 1.2 trình bày quy trình ban đầu. Nguồn vị trí chuyển mẫu vào một kênh có bộ đệm. Một tác vụ thu thập lấy điểm theo thứ tự và chuyển cho chặng lọc, ghi dữ liệu. Khi cơ sở dữ liệu thay đổi, chặng hiển thị đọc lại toàn bộ tuyến rồi chuyển đổi qua các danh sách trung gian. Khối lượng công việc ở chặng này tăng theo kích thước tuyến, kể cả khi chỉ có thêm một điểm [16].
+Hình 1.2 trình bày quy trình ban đầu. Nguồn vị trí chuyển mẫu vào một kênh có bộ đệm. Một tác vụ thu thập lấy điểm theo thứ tự và chuyển cho chặng lọc, ghi dữ liệu. Khi cơ sở dữ liệu thay đổi, chặng hiển thị đọc lại toàn bộ tuyến rồi chuyển đổi qua các danh sách trung gian. Khối lượng công việc ở chặng này tăng theo kích thước tuyến, kể cả khi chỉ có thêm một điểm.
 
-{{figure:1.2|as-is.png|Luồng ghi và đọc tuyến trước tối ưu|Kiến trúc của cấu hình đối chứng trước tối ưu [16].}}
+{{figure:1.2|as-is.png|Luồng ghi và đọc tuyến trước tối ưu|Kiến trúc của cấu hình đối chứng trước tối ưu.}}
 
-Ở phép đo lịch sử, tuyến kết thúc tại 600, 1.200 và 2.400 điểm. Room phát 27 lần trong mỗi ca. Số phần tử qua các lần phát tương ứng là 15.300, 30.900 và 62.100. Lượng phần tử tăng khoảng bốn lần khi cỡ tuyến tăng từ 600 lên 2.400. Chỉ số này phản ánh lượng công việc trong đường đọc. Độ trễ quan sát còn chịu tác động của lập lịch, truy vấn và đồ họa [17].
+Ở phép đo lịch sử, tuyến kết thúc tại 600, 1.200 và 2.400 điểm. Room phát 27 lần trong mỗi ca. Số phần tử qua các lần phát tương ứng là 15.300, 30.900 và 62.100. Lượng phần tử tăng khoảng bốn lần khi cỡ tuyến tăng từ 600 lên 2.400. Chỉ số này phản ánh lượng công việc trong đường đọc. Độ trễ quan sát còn chịu tác động của lập lịch, truy vấn và đồ họa.
 
 ### 1.3.2. Ranh giới vòng đời và tình huống tải dồn
 
-Ở cấu hình A, thao tác Kết thúc hủy tác vụ thu thập trong khi có thể còn điểm đang ghi và điểm chờ trong bộ đệm. Khi tổng hợp từ Room, kết quả chỉ chứa các điểm đã lưu xong. Trong ca giữ lượt ghi thứ hai, A lưu 1/5 điểm hợp lệ [16, 17].
+Ở cấu hình A, thao tác Kết thúc hủy tác vụ thu thập trong khi có thể còn điểm đang ghi và điểm chờ trong bộ đệm. Khi tổng hợp từ Room, kết quả chỉ chứa các điểm đã lưu xong. Trong ca giữ lượt ghi thứ hai, A lưu 1/5 điểm hợp lệ.
 
 Tải dồn là vấn đề riêng của bộ đệm hữu hạn. Khi tốc độ gửi tạm thời vượt tốc độ phục vụ, vị trí chưa được xử lý tích tụ. Khi hàng đợi đầy, lần gửi bị từ chối. Bảng 1.1 phân biệt việc từ chối tại đầu vào, loại mẫu bởi bộ lọc và mất dữ liệu đã tiếp nhận trong lỗi Kết thúc.
 
@@ -43,7 +43,7 @@ Tải dồn là vấn đề riêng của bộ đệm hữu hạn. Khi tốc đ�
 | Công việc đọc tăng theo tuyến | Đọc toàn tuyến và chuyển đổi qua đối tượng trung gian | Ba cỡ tuyến phát tổng 15.300 đến 62.100 phần tử |
 | Từ chối khi quá tải | Bộ đệm hữu hạn và lần ghi bị giữ | 446/512 lượt bị từ chối, 66 lượt được tiếp nhận |
 | Độ trễ đến lượt vẽ biến động | Đọc, quan sát và vẽ cùng góp vào mốc đo | Các lượt B/C đổi xu hướng giữa các cỡ tuyến |
-{{note:Nguồn đối chiếu [16, 17]. Chương 3 trình bày điều kiện đo và mẫu số.}}
+{{note:Chương 3 trình bày điều kiện đo và mẫu số của các phép đối chứng.}}
 
 ## 1.4. Phát biểu bài toán
 
@@ -67,7 +67,7 @@ Nghiên cứu bổ sung so sánh hai nhịp cấp, quan sát điểm chờ, ki�
 
 ## 1.7. Phương pháp nghiên cứu
 
-Nghiên cứu bắt đầu từ cấu hình A và tái hiện tình huống còn lượt ghi khi người dùng chọn Kết thúc. Cấu hình B sửa quy trình chốt. Cấu hình C giữ quy trình chốt của B và thay đường đọc đầy đủ bằng đường chỉ đọc tọa độ. Các phép đo lặp giữ cùng gói cài đặt và đầu vào. Một phép đo cô lập đánh giá chi phí đọc và chuyển đổi tọa độ [16, 17].
+Nghiên cứu bắt đầu từ cấu hình A và tái hiện tình huống còn lượt ghi khi người dùng chọn Kết thúc. Cấu hình B sửa quy trình chốt. Cấu hình C giữ quy trình chốt của B và thay đường đọc đầy đủ bằng đường chỉ đọc tọa độ. Các phép đo lặp giữ cùng gói cài đặt và đầu vào. Một phép đo cô lập đánh giá chi phí đọc và chuyển đổi tọa độ.
 
 Mẫu thô, lượt làm nóng, tổng điểm, số lượt lặp và sự cố môi trường được lưu theo kịch bản. Dữ liệu lịch sử được dùng để đặt giả thuyết. Kết luận chính ưu tiên phép đo đối chứng lặp, phép đo cô lập và ca kiểm thử có điều kiện đạt rõ.
 

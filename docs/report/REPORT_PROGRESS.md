@@ -19,3 +19,5 @@
 - Bỏ trích đoạn, giả mã, lệnh tái lập và liên kết tới tệp cài đặt trong bản báo cáo. Mục 2.2.3 trình bày lý thuyết lập lịch theo giáo trình và tài liệu thời gian thực. Phần RunTracker dùng sơ đồ, quy trình và số liệu đã đo.
 - Đã kiểm tra bản Word 36 trang, 78 mục điều hướng và các số liệu chính. Build debug, lint và kiểm thử JVM thành công. Các phép đo dùng dữ liệu đã xác minh.
 - Bản trên Git dùng bìa mẫu. Bản chỉnh sửa cho người dùng giữ trang bìa hiện có và được lưu trong tệp cục bộ riêng.
+
+- Bỏ các dấu dẫn [16] và [17] trong nội dung, giữ hồ sơ ở danh mục tài liệu tham khảo. Nền 334 ô bảng là màu trắng, tiêu đề vẫn in đậm. Đã render và kiểm tra 36 trang và 78 mục điều hướng của cả bản cá nhân và bản bìa mẫu.
