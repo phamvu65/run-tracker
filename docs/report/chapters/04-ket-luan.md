@@ -6,7 +6,7 @@
 
 Chặng đọc tuyến được tối ưu bằng truy vấn hai cột và bỏ hai bước tạo danh sách. Phép đo cô lập xác nhận tọa độ khớp và p50 giảm 34–44% với tuyến 600–2.400 điểm. Trong phép đo đến lượt vẽ, p95 giảm ở 2.400 điểm và tăng ở 600, 1.200 điểm. Kết luận hiệu năng được giới hạn ở công việc đọc và chuyển đổi đã đo cô lập. Kết quả UI giúp xác định phần việc cần đo trước khi chọn giải pháp dựng hình.
 
-Ca 1 Hz có nhiều nhất một điểm chờ trong tải đã đo. Hai lượt tắt màn hình lưu đúng thứ tự 601 và 1.201 điểm. Dữ liệu thô và script hỗ trợ tái lập.
+Ca 1 Hz có nhiều nhất một điểm chờ trong tải đã đo. Hai lượt tắt màn hình lưu đúng thứ tự 601 và 1.201 điểm. Dữ liệu thô hỗ trợ tái lập.
 
 ## Hạn chế
 

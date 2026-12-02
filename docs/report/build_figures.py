@@ -83,31 +83,31 @@ def sequence(name, messages, footer):
     image.save(FIGURES / name)
 
 diagram("architecture.png", [
-    ("GHI VỊ TRÍ", [("Fused Location","Nguồn vị trí"),("Tracking Service","Vòng đời / collector"),("Repository","Lọc / chuyển đổi"),("Room","Tuyến và hoạt động")]),
-    ("QUAN SÁT TUYẾN", [("ActivityDao","Flow của Room"),("Repository","Dữ liệu bản đồ"),("ViewModel","StateFlow"),("Compose / Map","Tuyến trực tiếp")]),
-], "Lệnh vòng đời đi từ màn ghi đến Tracking Service.")
+    ("GHI VỊ TRÍ", [("Fused Location","Nguồn vị trí"),("Dịch vụ theo dõi","Quản lý phiên ghi"),("Lớp dữ liệu","Lọc / chuyển đổi"),("Room","Tuyến và hoạt động")]),
+    ("QUAN SÁT TUYẾN", [("Truy vấn tuyến","Quan sát dữ liệu"),("Lớp dữ liệu","Dữ liệu bản đồ"),("ViewModel","Trạng thái bản đồ"),("Bản đồ","Tuyến trực tiếp")]),
+], "Lệnh vòng đời đi từ màn ghi đến dịch vụ theo dõi.")
 diagram("as-is.png", [
-    ("ĐƯỜNG GHI", [("Callback","Main looper"),("Kênh đệm","trySend"),("Collector","Một điểm mỗi lần"),("Room","Ghi từng điểm")]),
-    ("ĐƯỜNG ĐỌC CŨ", [("Room","SELECT *"),("Entity list","Đủ 8 trường"),("Domain list","RoutePoint"),("GeoPoint list","Dựng lại tuyến")]),
+    ("ĐƯỜNG GHI", [("Callback","Luồng chính"),("Kênh đệm","Gửi không chặn"),("Collector","Một điểm mỗi lần"),("Room","Ghi từng điểm")]),
+    ("ĐƯỜNG ĐỌC CŨ", [("Room","Đọc đầy đủ"),("Bản ghi điểm","Đủ 8 trường"),("Dữ liệu miền","Danh sách trung gian"),("Tọa độ","Dựng lại tuyến")]),
 ], "Lệnh Kết thúc ở A hủy collector khi có thể còn điểm chờ.")
 diagram("dispatch.png", [
-    ("ĐIỀU PHỐI Ở TẦNG ỨNG DỤNG", [("Main","Callback và UI"),("Default","Coroutine collector"),("DAO suspend","Cơ chế Room")]),
-    ("ĐƠN VỊ HỆ ĐIỀU HÀNH LẬP LỊCH", [("Main thread","Looper và giao diện"),("Worker pool","Tiếp tục coroutine"),("Luồng Room","Thực thi truy vấn")]),
+    ("ĐIỀU PHỐI Ở TẦNG ỨNG DỤNG", [("Main","Callback và UI"),("Default","Tác vụ tính toán"),("Nhập xuất","Truy vấn bất đồng bộ")]),
+    ("ĐƠN VỊ HỆ ĐIỀU HÀNH LẬP LỊCH", [("Main thread","Looper và giao diện"),("Worker pool","Tiếp tục coroutine"),("Luồng truy vấn","Thực thi truy vấn")]),
 ], "Luồng phía trên mô tả các chặng ứng dụng, phía dưới mô tả ngữ cảnh thực thi.")
 diagram("queue.png", [
-    ("ĐƯỜNG GỬI THÀNH CÔNG", [("Producer","Callback GPS"),("Kênh hữu hạn","Bộ đệm mặc định"),("Consumer","Lọc rồi ghi")]),
+    ("ĐƯỜNG GỬI THÀNH CÔNG", [("Producer","Callback GPS"),("Kênh hữu hạn","Giới hạn dung lượng"),("Consumer","Lọc rồi ghi")]),
     ("KẾT QUẢ PHÂN LOẠI", [("Đã nhận","Gửi thành công"),("Bộ đệm đầy","Từ chối, ghi cảnh báo"),("Kênh đã đóng","Từ chối sau ranh giới")]),
 ], "Hàng dưới liệt kê ba kết quả của cùng một thao tác gửi.")
 diagram("to-be.png", [
-    ("GHI THEO THỨ TỰ", [("Callback","Main"),("Bộ đệm","trySend"),("Collector","Default"),("Room","Lọc và lưu")]),
-    ("ĐỌC CHO MÀN GHI", [("Projection","latitude / longitude"),("ViewModel","Tuyến theo activity"),("Polyline","Snapshot toàn tuyến")]),
-    ("KẾT THÚC PHIÊN", [("Đóng đầu vào","stopInput"),("Đợi collector","locationJob.join()"),("Chốt từ Room","Sau đó báo hoàn tất")]),
+    ("GHI THEO THỨ TỰ", [("Callback","Main"),("Bộ đệm","Gửi không chặn"),("Collector","Default"),("Room","Lọc và lưu")]),
+    ("ĐỌC CHO MÀN GHI", [("Projection","Vĩ độ và kinh độ"),("ViewModel","Tuyến theo phiên"),("Polyline","Danh sách toàn tuyến")]),
+    ("KẾT THÚC PHIÊN", [("Đóng đầu vào","Ngừng nhận GPS"),("Đợi collector","Hoàn tất các lượt ghi"),("Chốt từ Room","Sau đó báo hoàn tất")]),
 ])
 sequence("finish-before.png", [
     (2,3,"Ghi điểm thứ nhất",False),
     (2,3,"Ghi điểm thứ hai bị giữ",True),
     (0,1,"Yêu cầu Kết thúc",False),
-    (1,2,"Hủy locationJob",True),
+    (1,2,"Hủy tác vụ thu thập",True),
     (1,3,"Tổng hợp từ dữ liệu đang có",True),
     (1,0,"Báo hoàn tất",False),
 ], "Trong ca đối chứng, Room chỉ có điểm đầu khi bản A hoàn tất.")
@@ -116,13 +116,13 @@ sequence("finish-after.png", [
     (0,1,"Yêu cầu Kết thúc",False),
     (1,2,"Đóng nguồn, đợi collector",False),
     (2,3,"Ghi tiếp những điểm hợp lệ đã nhận",False),
-    (2,1,"Collector hoàn tất, join trả về",False),
+    (2,1,"Hoàn tất xử lý điểm chờ",False),
     (1,3,"Chốt từ Room",False),
-    (1,0,"Phát activityFinished",False),
+    (1,0,"Báo phiên hoàn tất",False),
 ], "Tín hiệu thành công nằm sau lưu và chốt, với điều kiện ghi thành công.")
 image,d=canvas(440)
-for x,label,sub in [(220,"IDLE","Chưa ghi"),(700,"TRACKING","Đang thu thập"),
-                    (1180,"PAUSED","Tạm dừng")]:
+for x,label,sub in [(220,"CHƯA GHI","Chưa ghi"),(700,"ĐANG GHI","Đang thu thập"),
+                    (1180,"TẠM DỪNG","Tạm dừng")]:
     box(d,x,98,290,112,label,sub)
 arrow(d,(368,85),(545,85))
 center(d,(455,49),"Bắt đầu",UI(28))
@@ -130,15 +130,15 @@ arrow(d,(849,85),(1025,85))
 center(d,(938,49),"Tạm dừng",UI(28))
 arrow(d,(1025,135),(850,135))
 center(d,(938,174),"Tiếp tục",UI(28))
-box(d,700,326,414,121,"Giai đoạn finishing","Đóng sớm, đợi rồi chốt hoặc xóa")
+box(d,700,326,414,121,"Giai đoạn chốt phiên","Đóng sớm, đợi rồi chốt hoặc xóa")
 arrow(d,(700,158),(700,261))
-center(d,(493,214),"Finish / Hủy",UI(31))
+center(d,(493,214),"Kết thúc / Hủy",UI(31))
 d.line(((493,326),(220,326)),fill=BLUE,width=5)
 arrow(d,(220,326),(220,157))
 center(d,(378,373),"Dọn trạng thái",UI(28))
 d.line(((1180,158),(1180,326)),fill=BLUE,width=5)
 arrow(d,(1180,326),(911,326))
-center(d,(1050,373),"Finish / Hủy",UI(28))
+center(d,(1050,373),"Kết thúc / Hủy",UI(28))
 image.save(FIGURES/"states.png")
 
 def read_csv(name):

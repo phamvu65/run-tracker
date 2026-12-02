@@ -1,9 +1,7 @@
-"""Compile editable chapter Markdown, source excerpts and figures into the Word report."""
+"""Compile editable chapters and figures into the Word report."""
 import argparse
 from pathlib import Path
 import re
-import subprocess
-import textwrap
 
 from docx import Document
 from docx.enum.section import WD_SECTION
@@ -17,11 +15,7 @@ from docx.shared import Cm, Pt, RGBColor
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
 FIGURES = HERE / "figures"
-BASE = "6d9433fefc8f2e73f05ba59568c9d1d1309a5dd4"
-KOTLIN = "app/src/main/java/com/example/runtracker/"
-SERVICE = "tracking/LocationTrackingService.kt"
 TITLE = ("TỐI ƯU LẬP LỊCH VÀ XỬ LÝ ĐA LUỒNG CHO LUỒNG DỮ LIỆU GPS "
          "TRONG ỨNG DỤNG CHẠY BỘ RUNTRACKER TRÊN ANDROID")
 parser = argparse.ArgumentParser(description=__doc__)
@@ -75,7 +69,6 @@ for name in ["CaptionFigure","CaptionTable"]:
 font_style("SmallNote",11,False,1.19,2,5)
 font_style("TableCell",11.5,False,1.15,3,4)
 font_style("ReferenceItem",12,False,1.25,0,7)
-font_style("CodeLine",9,False,1.03,0,0,"Consolas")
 for name in ["TOC 1","TOC 2","Table of Figures"]:
     s=font_style(name,12.5,False,1.13,0,4)
     s.paragraph_format.left_indent=Cm(.65 if name=="TOC 2" else 0)
@@ -181,82 +174,13 @@ def table(rows,widths=None):
                 cell._tc.get_or_add_tcPr().append(elem("shd",fill=pale))
     return t
 
-def listing(text,title=None,url=None):
-    if title:
-        p=line(title,"SmallNote")
-        if url:
-            p.add_run("  ")
-            external(p,"Đối chiếu mã nguồn",url)
-        p.paragraph_format.keep_with_next=True
-    p=line(text,"CodeLine")
-    p.paragraph_format.keep_together=True
-    p.paragraph_format.space_after=Pt(7)
-    p._p.get_or_add_pPr().append(elem("shd",fill="F2F4F6"))
-
-def source(path,rev=BASE):
-    return subprocess.check_output(["git","show",f"{rev}:{KOTLIN}{path}"],cwd=ROOT,encoding="utf-8").splitlines()
-
-def marker(lines,text):
-    return next(i for i,entry in enumerate(lines) if text in entry)
-
-def extract(lines,start,len_after):
-    i=marker(lines,start)
-    return textwrap.dedent("\n".join(lines[i:i+len_after]))
-
-def code_block(key):
-    client="tracking/LocationClient.kt"
-    filter_path="domain/tracking/GpsTrackFilter.kt"
-    dao="data/local/dao/ActivityDao.kt"
-    path,rev=SERVICE,BASE
-    if key=="callback":
-        path=client
-        src=source(path)
-        text=(extract(src,"override fun onLocationResult",7)
-              .replace(') Log.w("FusedLocationClient"', ')\n            Log.w("FusedLocationClient"')
-              +"\n\n"+extract(src,"val stopHandle",1))
-        label="Trích mã 2.1. Tiếp nhận fix và đóng nguồn khi stopInput hoàn tất"
-    elif key=="filter":
-        path=filter_path
-        src=source(path)
-        text=extract(src,"for (point in candidates",18).replace(" / 1000.0"," /\n            1000.0")
-        label="Trích mã 2.2. Các điều kiện trong GpsTrackFilter.sanitize"
-    elif key=="legacy":
-        rev="dc485a1"
-        text=extract(source(path,rev),"private fun stopCollecting",5)
-        label="Trích mã 2.3. Lệnh hủy collector ở mốc A"
-    elif key=="collect":
-        src=source(path)
-        text=extract(src,"val previous = locationJob",10)+"\n    // …\n    "+extract(src,".collect { event",1)
-        label="Trích mã 2.4. Collector đợi lượt thu thập trước và xử lý từng fix"
-    elif key=="finish":
-        src=source(path)
-        i=marker(src,"private fun finish(discard")
-        block=src[i:marker(src,"// ---- Thu thập vị trí")]
-        text=(extract(block,"private fun finish",4)+"\n    // …\n    "+
-              extract(block,"locationJob?.join()",1)+"\n    // …\n    "+
-              extract(block,"routeWriteFailure?.let",3)+"\n    // …\n    "+
-              extract(block,"if (!discard) session.activityFinished",1))
-        label="Trích mã 2.5. Các mốc đóng, chờ, tổng hợp và báo hoàn tất"
-    elif key=="queries":
-        path=dao
-        src=source(path)
-        pos=marker(src,"fun observeRoutePoints")
-        text=textwrap.dedent("\n".join(src[pos-1:pos+5]))
-        label="Trích mã 2.6. DAO đọc đầy đủ và truy vấn chiếu vĩ độ, kinh độ"
-    else:
-        raise ValueError(key)
-    if key != "queries":
-        label+=" (rút gọn)"
-    url=f"https://github.com/phamvu65/run-tracker/blob/{rev}/{KOTLIN}{path}"
-    listing(text,label,url)
-
 def similar_screens():
     files = [("tracking.png", "(a) Màn hình ghi hoạt động"),
-             ("benchmark-map.png", "(b) Bản đồ trong ca đo dùng TrackingMap")]
+             ("benchmark-map.png", "(b) Bản đồ trong ca đo 600 điểm")]
     if not all((FIGURES / name).exists() for name, _ in files):
         raise FileNotFoundError("Missing verified emulator captures")
     line("Hình 3.7 trình bày hai ảnh emulator. Ảnh (a) minh họa các lệnh vòng đời. "
-         "Ảnh (b) chụp đường chạy tổng hợp từ ca mapWith600Points trên TrackingMap.")
+         "Ảnh (b) chụp đường chạy tổng hợp trong ca đo với tuyến 600 điểm.")
     t = doc.add_table(rows=1, cols=2)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
@@ -273,8 +197,8 @@ def similar_screens():
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.keep_with_next = True
     line("Hình 3.7. Màn ghi và bản đồ kiểm thử trên Android Emulator", "CaptionFigure")
-    p = line("Ảnh adb. Tuyến trong ca benchmark là dữ liệu tổng hợp. "
-             "Bản đồ giữ ghi công OpenStreetMap. Xem evidence.md.", "SmallNote")
+    p = line("Ảnh chụp trên emulator. Tuyến trong ca đo là dữ liệu tổng hợp. "
+             "Bản đồ ghi công OpenStreetMap.", "SmallNote")
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
 def add_chapter(filename,new_page):
@@ -304,10 +228,6 @@ def add_chapter(filename,new_page):
             table(rows)
         elif text.startswith("{{note:"):
             line(text.removeprefix("{{note:").removesuffix("}}"),"SmallNote")
-        elif text.startswith("{{code:"):
-            code_block(text.removeprefix("{{code:").removesuffix("}}"))
-        elif text.startswith("{{literal:"):
-            listing(text.removeprefix("{{literal:").removesuffix("}}").replace(" / ","\n"))
         elif text=="{{optional-ui}}":
             similar_screens()
         else:
@@ -316,6 +236,7 @@ def add_chapter(filename,new_page):
 doc.core_properties.title=TITLE
 doc.core_properties.subject="Báo cáo môn học Tối ưu phần mềm di động"
 doc.core_properties.author=""
+doc.core_properties.comments=""
 doc.core_properties.keywords="RunTracker, Kotlin, GPS, Android, lập lịch, coroutine, Room"
 setup(doc.sections[0])
 for title in ("BAN CƠ YẾU CHÍNH PHỦ","HỌC VIỆN KỸ THUẬT MẬT MÃ","KHOA CÔNG NGHỆ THÔNG TIN"):

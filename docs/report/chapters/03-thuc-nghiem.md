@@ -1,6 +1,6 @@
 # CHƯƠNG 3. THỰC NGHIỆM VÀ PHÂN TÍCH ĐÁNH GIÁ
 
-Chương này đánh giá quy trình chốt và chặng đọc tuyến bằng những kịch bản có thể tái lập. Kết quả được diễn giải cùng điều kiện đo, mẫu số và giới hạn. Phụ lục B hướng dẫn dựng và chạy lại thí nghiệm.
+Chương này đánh giá quy trình chốt và chặng đọc tuyến bằng các kịch bản có thể lặp lại. Kết quả được diễn giải cùng điều kiện đo, mẫu số và giới hạn. Phụ lục B ghi điều kiện để tái lập thí nghiệm.
 
 ## 3.1. Môi trường thực nghiệm
 
@@ -14,9 +14,9 @@ Bảng 3.1 mô tả APK, công cụ và cấu hình có thể xác minh. AVD c�
 | Cấu hình build | Debug, compileSdk 35, targetSdk 35, minSdk 26 |
 | Kotlin và UI | Kotlin 2.0.21, AGP 8.13.2, coroutine 1.9.0, Compose BOM 2024.09.00 |
 | Lưu, vị trí và bản đồ | Room 2.7.1, Play services Location 21.3.0, osmdroid 6.1.20 |
-| Công cụ | GpsPipelineBenchmarkTest, GpsStopIntegrationTest, RunTrackerTestRunner, adb, Gradle, CSV |
+| Công cụ | Bộ đo pipeline GPS, bộ kiểm thử vòng đời Android, nhật ký lượt chạy và dữ liệu CSV |
 | Điện thoại thật | Chưa có kết quả GPS, năng lượng hoặc đồ họa |
-{{note:Nguồn gradle/libs.versions.toml, app/build.gradle.kts, cấu hình AVD và hồ sơ thử nghiệm [16, 17].}}
+{{note:Nguồn là hồ sơ cấu hình và thử nghiệm [16, 17].}}
 
 ## 3.2. Thiết kế và phương pháp
 
@@ -25,12 +25,12 @@ A tái hiện lỗi vòng đời. B sửa chốt và giữ đường đọc đ�
 {{table:3.2|Các mốc và biến thực nghiệm}}
 | So sánh | Biến độc lập | Điều kiện kiểm soát |
 | --- | --- | --- |
-| A dc485a1 và B 5360871 | Hủy collector hoặc đóng và chờ | Cùng 5 fix hợp lệ, lượt ghi thứ hai bị giữ |
-| B 4c214f3 và C c2b1048 | Đọc đủ cột hoặc projection | 24 điểm mới, cùng cỡ và nhịp |
-| So sánh lặp 625f1a7 | Legacy/projected và cỡ tuyến | Cùng APK, service, Room, đồ họa. Đảo thứ tự theo lượt |
+| A và B | Hủy tác vụ thu thập hoặc đóng và đợi | Cùng 5 điểm hợp lệ, lượt ghi thứ hai bị giữ |
+| B và C | Đọc đủ trường hoặc chỉ đọc tọa độ | 24 điểm mới, cùng cỡ tuyến và nhịp cấp |
+| So sánh lặp B và C | Đường đọc và cỡ tuyến | Cùng gói cài đặt, dịch vụ, Room và đồ họa. Đảo thứ tự theo lượt |
 | Đổi nhịp | Chu kỳ 3 giây hoặc 1 giây | Projected, tuyến cuối 1.200, ba lượt mỗi nhịp |
 | Phiên dài | Thời lượng và số điểm | Tắt màn hình, tuyến rỗng ban đầu, không gắn bản đồ |
-{{note:Nguồn [16, 17]. Dấu mốc báo cáo là 6d9433f.}}
+{{note:Nguồn phương pháp và kết quả GPS [16, 17].}}
 
 Ở ca cỡ tuyến, phần đầu của tuyến nạp sẵn. Phép đo lịch sử dùng 24 điểm mới, 20 mẫu sau làm nóng. Phép đo lặp phát tám điểm mới và bỏ bốn mẫu đầu mỗi lượt. Phép đo cô lập xen kẽ hai biến thể, so toàn bộ tọa độ và giữ 30 mẫu mỗi biến thể sau làm nóng. Phiên dài bắt đầu với tuyến rỗng, phát điểm theo đồng hồ Android. Như vậy chiều dài đầu vào và thời lượng ghi là hai đại lượng thực nghiệm khác nhau.
 
@@ -50,10 +50,10 @@ Gọi S là số lần thử gửi, A là số lần đã tiếp nhận, F là s
 | Đến append hoặc Room | Từ nhận tới vào Repository hoặc tới mốc lưu đã đo | ms |
 | Ghi DAO và append | Vào tới ra của thao tác | ms |
 | Đến ViewModel | Nhận fix đến observer nhận tuyến | ms |
-| Đến lượt vẽ | Nhận fix tới OnDrawListener với điểm trong overlay | ms, chưa phải lúc trình bày |
+| Đến lượt vẽ | Từ lúc nhận điểm đến lượt vẽ khi lớp bản đồ đã có điểm mới | ms, trước thời điểm trình bày |
 | Finish | Gọi Stop đến tín hiệu hoàn tất | ms |
 | CPU, PSS và frame | CPU tiến trình, PSS lấy mẫu, FrameMetrics cửa sổ | CPU-ms, MiB, ms |
-{{note:Nguồn benchmark-method.md, mã kiểm thử và FrameMetrics [12, 16, 17].}}
+{{note:Nguồn phương pháp đo GPS và tài liệu FrameMetrics [12, 16, 17].}}
 
 Các observer và listener giao diện có ngữ cảnh khác nhau. Không lấy hiệu hai phân vị để suy ra chi phí một khâu. Đo đường riêng từ overlay đến trình bày cần ghép cùng bản cập nhật với khung hình tương ứng.
 
@@ -116,19 +116,19 @@ Bài thử giữ lượt ghi thứ hai rồi gửi dồn để tổng cộng 512
 | Lưu điểm hợp lệ đã nhận | 66 / 66 | 100% |
 {{note:Ca cố ý làm đầy bộ đệm. Tỷ lệ không đại diện cho quá tải khi chạy bình thường [17].}}
 
-{{figure:3.4|burst.png|Lượt gửi bị từ chối và điểm được lưu khi tải dồn|Tổng hợp từ GpsStopIntegrationTest và kết quả 512 lượt [16, 17].}}
+{{figure:3.4|burst.png|Lượt gửi bị từ chối và điểm được lưu khi tải dồn|Kịch bản kiểm thử với 512 lượt gửi [17].}}
 
 Hình 3.4 làm rõ đánh đổi của giới hạn bộ nhớ chờ. Chính sách giữ dữ liệu đã tiếp nhận và trả thất bại khi hết dung lượng. Điều kiện 446 lượt từ chối gắn với lần ghi bị giữ. Tải đều cho consumer thời gian giải phóng bộ đệm giữa các mẫu.
 
 ## 3.8. Mẫu bất thường và vòng đời
 
-Kiểm thử xen điểm hợp lệ với điểm trùng timestamp, sai thứ tự, accuracy kém và bước nhảy bất thường. Room giữ bốn điểm kỳ vọng theo đúng timestamp và tọa độ. Quãng đường khớp RunAggregator.fromPoints. Mẫu bị lọc không đi vào mẫu số lưu điểm hợp lệ. Ca phục hồi cờ tín hiệu dùng nguồn giả ngắt rồi cấp lại một fix, kiểm tra cờ phục hồi và hai điểm được ghi. Đây là bằng chứng logic ứng dụng [16].
+Kiểm thử xen điểm hợp lệ với điểm trùng thời điểm, sai thứ tự, có sai số lớn và nhảy vị trí. Room giữ bốn điểm kỳ vọng theo đúng thứ tự. Quãng đường chốt khớp tổng hợp từ tuyến đã lưu. Ca phục hồi tín hiệu ngắt nguồn giả rồi cấp lại một điểm hợp lệ. Trạng thái tín hiệu phục hồi và hai điểm được ghi trong ca này [16, 17].
 
 Kịch bản Pause/Resume giữ một lượt ghi cũ và kiểm tra lượt mới chưa bắt đầu cho tới khi lượt cũ kết thúc. Kịch bản Hủy đợi writer rồi xóa hoạt động. Kịch bản Finish đợi writer và kiểm tra kênh đã đóng sau ranh giới. Các ca đều được chạy với service và Room thật trong ứng dụng thử nghiệm.
 
 ## 3.9. Tần suất cao và phiên dài
 
-Hai nhịp chạy ba lượt mỗi nhịp, 12 fix mỗi lượt, bỏ bốn mẫu làm nóng. Sáu lượt lưu 72/72 và điểm chờ tối đa 1. Thông lượng quan sát khoảng 0,33 và 0,98–0,99 điểm/giây từ 11 khoảng cấp mẫu đến khi lượt cuối ổn định. Chờ collector tăng, nhưng các ca đo chưa có tồn đọng kéo dài [17].
+Hai nhịp chạy ba lượt mỗi nhịp, 12 điểm mỗi lượt, bỏ bốn mẫu làm nóng. Sáu lượt lưu 72/72 và điểm chờ tối đa 1. Thông lượng quan sát khoảng 0,33 và 0,98–0,99 điểm/giây từ 11 khoảng cấp mẫu đến khi lượt cuối ổn định. Chờ collector tăng, nhưng các ca đo chưa có tồn đọng kéo dài [17].
 
 {{table:3.8|Đổi nhịp cấp GPS, p50/p95}}
 | Chặng | 3 giây (ms) | 1 giây (ms) |
@@ -163,16 +163,16 @@ CPU tiến trình khoảng 718–726 và 1.645–1.727 CPU-ms trên mỗi giây 
 
 ## 3.10. Tổng hợp kiểm thử
 
-Bảng 3.10 phân biệt kết quả hồi quy ở checkpoint với các lần đo benchmark. Bảy ca Android gồm sáu ca tích hợp service và một ca đọc tuyến không gắn bản đồ. Các lượt theo cỡ, theo nhịp và phiên dài được thực hiện riêng.
+Bảng 3.10 phân biệt kết quả hồi quy ở mốc đối chứng với các lần đo benchmark. Bảy ca Android gồm sáu ca tích hợp service và một ca đọc tuyến không gắn bản đồ. Các lượt theo cỡ, theo nhịp và phiên dài được thực hiện riêng.
 
 {{table:3.10|Kiểm thử và nghiệm thu kỹ thuật}}
 | Nhóm | Kết quả | Nguồn |
 | --- | --- | --- |
 | Build và lint | APK debug, APK kiểm thử và lint đạt | PROGRESS.md, log build và lint |
-| JVM | 221 đạt, 1 bỏ qua, 0 lỗi | Báo cáo XML testDebugUnitTest |
-| Android | 7/7 ở lượt hồi quy cuối | 6 ca service và compareRouteReadWithoutMap |
+| JVM | 221 đạt, 1 bỏ qua, 0 lỗi | Báo cáo kiểm thử đơn vị trên máy ảo Java |
+| Android | 7/7 ở lượt hồi quy cuối | Sáu ca vòng đời dịch vụ và một ca đọc tuyến cô lập |
 | Theo cỡ tuyến | Ba cỡ B và C đạt, 22 lượt lặp lưu đủ | CSV và evaluation-runs.txt |
-| Stress và vòng đời | 66/66 đã nhận, kiểm tra Pause/Resume/Finish/Hủy | GpsStopIntegrationTest |
+| Tải dồn và vòng đời | 66/66 đã nhận. Kiểm tra Tạm dừng, Tiếp tục, Kết thúc, Hủy | Kiểm thử tích hợp |
 | Phiên dài | Hai lượt giữ đủ số điểm và thứ tự | CSV 30 và 60 phút, ghi chú gián đoạn |
 {{note:Nguồn [16, 17] và evidence.md.}}
 

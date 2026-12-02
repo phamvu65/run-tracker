@@ -13,3 +13,9 @@
 - Giai đoạn 8: đã kiểm tra toàn bộ trang render, đối chiếu số trang của mục lục/danh mục, rà mã trích dẫn và bỏ tên người dùng trong metadata trước khi phát hành. Render sau dọn metadata giống từng pixel với bản đã kiểm tra.
 - Kiểm thử đợt báo cáo: assembleDebug, lintDebug và testDebugUnitTest chạy thành công. Ca instrumented mapWith600Points dùng để lấy ảnh đạt 1/1. Kết quả nghiên cứu chính giữ nguyên dữ liệu tại 6d9433f.
 - Còn lại trước khi nộp: điền nhóm, tên, mã sinh viên và lớp. Kết quả trên điện thoại, đo ngoài trời, profiler và đo frame trình bày không nằm trong dữ liệu báo cáo.
+
+## Chỉnh cấu trúc báo cáo 2026-12-02
+
+- Bỏ trích đoạn, giả mã, lệnh tái lập và liên kết tới tệp cài đặt trong bản báo cáo. Mục 2.2.3 trình bày lý thuyết lập lịch theo giáo trình và tài liệu thời gian thực. Phần RunTracker dùng sơ đồ, quy trình và số liệu đã đo.
+- Đã kiểm tra bản Word 36 trang, 78 mục điều hướng và các số liệu chính. Build debug, lint và kiểm thử JVM thành công. Các phép đo dùng dữ liệu đã xác minh.
+- Bản trên Git dùng bìa mẫu. Bản chỉnh sửa cho người dùng giữ trang bìa hiện có và được lưu trong tệp cục bộ riêng.
