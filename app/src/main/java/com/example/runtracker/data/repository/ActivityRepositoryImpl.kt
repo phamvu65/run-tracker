@@ -86,7 +86,7 @@ class ActivityRepositoryImpl @Inject constructor(
     ): List<RoutePoint> {
         if (points.isEmpty()) return emptyList()
         val previous = activityDao.getLastRoutePoint(activityId)?.toDomain()
-        val clean = GpsTrackFilter.sanitize(previous, points)
+        val clean = GpsTrackFilter.sanitize(previous, points, sortByTimestamp = false)
         if (clean.isNotEmpty()) {
             activityDao.insertRoutePoints(clean.map { it.toEntity(activityId) })
         }

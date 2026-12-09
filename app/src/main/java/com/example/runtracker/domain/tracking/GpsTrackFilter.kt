@@ -20,7 +20,7 @@ object GpsTrackFilter {
 
     /**
      * @param previous điểm cuối cùng đã được chấp nhận trước batch này (null nếu là đầu activity).
-     * @param candidates các điểm mới, sẽ được sắp theo timestamp trước khi lọc.
+     * @param candidates các điểm mới. Mặc định sắp theo timestamp trước khi lọc.
      * @return danh sách điểm giữ lại, theo thứ tự thời gian tăng dần.
      */
     fun sanitize(
@@ -28,13 +28,15 @@ object GpsTrackFilter {
         candidates: List<RoutePoint>,
         maxAccuracyMeters: Float = MAX_ACCURACY_METERS,
         maxSpeedMps: Double = MAX_PLAUSIBLE_SPEED_MPS,
+        sortByTimestamp: Boolean = true,
     ): List<RoutePoint> {
         if (candidates.isEmpty()) return emptyList()
 
         val kept = ArrayList<RoutePoint>(candidates.size)
         var last = previous
 
-        for (point in candidates.sortedBy { it.timestamp }) {
+        val ordered = if (sortByTimestamp) candidates.sortedBy { it.timestamp } else candidates
+        for (point in ordered) {
             val accuracy = point.accuracyMeters
             if (accuracy != null && accuracy > maxAccuracyMeters) continue
 

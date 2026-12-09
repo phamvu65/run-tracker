@@ -43,13 +43,16 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import java.time.Duration
 import java.time.Instant
@@ -118,7 +121,6 @@ class LocationTrackingService : Service() {
     @Volatile private var lastMovingAt: Instant? = null
 
     private var altitudeEstimator = AltitudeEstimator()
-    private var altitudeReading: AltitudeEstimator.Reading? = null
     private var allRecordedAltitudesBarometric = true
     private var previousAltitudeSource: Boolean? = null
 
@@ -485,8 +487,8 @@ class LocationTrackingService : Service() {
 
     /**
      * Tự tạm dừng khi đứng yên quá [AUTO_PAUSE_IDLE_SECONDS] (bật trong Cài đặt) — KHÁC [pause] ở
-     * chỗ KHÔNG huỷ [locationJob]: vẫn phải nhận GPS để tự phát hiện lúc di chuyển lại ([onLocation]
-     * gọi [autoResume] khi đó) — điểm nhận được trong lúc này KHÔNG lưu vào trace (xem [onLocation]),
+     * chỗ KHÔNG huỷ [locationJob]: vẫn phải nhận GPS để tự phát hiện lúc di chuyển lại ([recordLocationBatch]
+     * gọi [autoResume] khi đó) — điểm nhận được trong lúc này KHÔNG lưu vào trace (xem [recordLocationBatch]),
      * giống hệt cách tạm dừng tay không ghi điểm nào cả.
      */
     private fun autoPause() {
@@ -575,12 +577,7 @@ class LocationTrackingService : Service() {
             try {
                 prepare()
                 if (stopInput.isCompleted) return@launch
-                locationClient.locationUpdates(LOCATION_INTERVAL_MS, stopInput)
-                    .catch { e ->
-                        Log.w(TAG, "location updates stopped", e)
-                        session.update { it.copy(gpsSignalOk = false) }
-                    }
-                    .collect { event -> if (event is LocationEvent.Fix) onLocation(event.location) }
+                collectLocationBatches(stopInput)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -588,6 +585,34 @@ class LocationTrackingService : Service() {
                 Log.e(TAG, "Could not record GPS point", failure)
                 session.update { it.copy(gpsSignalOk = false) }
             }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun collectLocationBatches(stopInput: Job) = supervisorScope {
+        // produceIn shares the callbackFlow buffer, so polling does not add another queue.
+        val updates = locationClient.locationUpdates(LOCATION_INTERVAL_MS, stopInput).produceIn(this)
+        try {
+            while (true) {
+                val received = updates.receiveCatching()
+                val first = received.getOrNull()
+                if (first == null) {
+                    received.exceptionOrNull()?.let { error ->
+                        Log.w(TAG, "location updates stopped", error)
+                        session.update { it.copy(gpsSignalOk = false) }
+                    }
+                    break
+                }
+
+                val batch = mutableListOf(first)
+                // While auto-paused, evaluate each fix against the latest persisted point.
+                while (batch.size < GPS_WRITE_BATCH_SIZE && !session.state.value.autoPaused) {
+                    batch += updates.tryReceive().getOrNull() ?: break
+                }
+                recordLocationBatch(batch)
+            }
+        } finally {
+            updates.cancel()
         }
     }
 
@@ -606,23 +631,40 @@ class LocationTrackingService : Service() {
         return MovementDelta(meters, dtSeconds, dAlt, moving)
     }
 
-    private suspend fun onLocation(location: Location) {
-        val id = activityId ?: return
-        val point = location.toRoutePoint()
-        lastFixAt = Instant.now()
+    private data class PreparedFix(val point: RoutePoint, val reading: AltitudeEstimator.Reading?)
 
-        // Sau khi tạm dừng tay, các fix đã vào hàng đợi vẫn thuộc phần vừa chạy.
+    private suspend fun recordLocationBatch(events: List<LocationEvent>) {
+        val id = activityId ?: return
+        lastFixAt = Instant.now()
+        val prepared = events.filterIsInstance<LocationEvent.Fix>().map { it.location.prepareFix() }
+
+        // After a manual pause, queued fixes still belong to the segment being drained.
         if (session.state.value.autoPaused) {
-            val prev = lastAccepted
-            if (prev != null && !movementBetween(prev, point).moving) return
-            withContext(Dispatchers.Main.immediate) {
-                if (session.state.value.autoPaused) autoResume()
+            for (fix in prepared) {
+                if (session.state.value.autoPaused) {
+                    val prev = lastAccepted
+                    if (prev != null && !movementBetween(prev, fix.point).moving) continue
+                    withContext(Dispatchers.Main.immediate) {
+                        if (session.state.value.autoPaused) autoResume()
+                    }
+                }
+                repository.appendRoutePoints(id, listOf(fix.point)).forEach { publishRecordedFix(it, fix.reading) }
             }
+            return
         }
 
-        val stored = repository.appendRoutePoints(id, listOf(point))
-        val accepted = stored.lastOrNull() ?: return
-        val reading = altitudeReading
+        val stored = repository.appendRoutePoints(id, prepared.map { it.point }).iterator()
+        var accepted = if (stored.hasNext()) stored.next() else null
+        // Stored points are an ordered subset, including when duplicate fixes are filtered.
+        for (fix in prepared) {
+            if (fix.point == accepted) {
+                publishRecordedFix(fix.point, fix.reading)
+                accepted = if (stored.hasNext()) stored.next() else null
+            }
+        }
+    }
+
+    private fun publishRecordedFix(accepted: RoutePoint, reading: AltitudeEstimator.Reading?) {
         allRecordedAltitudesBarometric = allRecordedAltitudesBarometric && reading?.barometric == true
         if (previousAltitudeSource != reading?.barometric) {
             elevationAccumulator.add(null, accepted.timestamp.minusNanos(1))
@@ -833,7 +875,6 @@ class LocationTrackingService : Service() {
         stopNavigation()
         heartRateBuffer.clear()
         altitudeEstimator = AltitudeEstimator()
-        altitudeReading = null
         allRecordedAltitudesBarometric = true
         previousAltitudeSource = null
         lastStepCumulative = null
@@ -932,23 +973,24 @@ class LocationTrackingService : Service() {
         wakeLock = null
     }
 
-    private fun Location.toRoutePoint(): RoutePoint {
+    private fun Location.prepareFix(): PreparedFix {
         val gpsAltitude = if (hasAltitude()) altitude else null
-        altitudeReading = altitudeEstimator.read(
+        val reading = altitudeEstimator.read(
             gpsAltitude,
             if (hasVerticalAccuracy()) verticalAccuracyMeters else null,
             android.os.SystemClock.elapsedRealtime(),
         )
-        return RoutePoint(
+        val point = RoutePoint(
             latitude = latitude,
             longitude = longitude,
             // Legacy non-null schema: keep raw GPS for offline recovery, but only validated
             // readings enter live ascent. Finalization tries DEM when coverage is incomplete.
-            altitude = altitudeReading?.meters ?: gpsAltitude?.takeIf { it.isFinite() } ?: 0.0,
+            altitude = reading?.meters ?: gpsAltitude?.takeIf { it.isFinite() } ?: 0.0,
             speedMps = if (hasSpeed()) speed else null,
             accuracyMeters = if (hasAccuracy()) accuracy else null,
             timestamp = Instant.ofEpochMilli(time),
         )
+        return PreparedFix(point, reading)
     }
 
     companion object {
@@ -964,6 +1006,7 @@ class LocationTrackingService : Service() {
         private const val CHANNEL_ID = "tracking"
         private const val NOTIF_ID = 1001
         private const val LOCATION_INTERVAL_MS = 3_000L
+        private const val GPS_WRITE_BATCH_SIZE = 8
         private const val GPS_STALE_THRESHOLD_SECONDS = 12L // ~4x chu kỳ cập nhật vị trí
         private const val AUTO_PAUSE_IDLE_SECONDS = 15L
         private const val REROUTE_TRIGGER_SECONDS = 20L

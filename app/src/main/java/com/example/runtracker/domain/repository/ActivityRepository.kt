@@ -46,7 +46,7 @@ interface ActivityRepository {
     suspend fun upsertActivity(activity: Activity)
 
     /**
-     * Nối thêm điểm GPS trong lúc tracking. Điểm được lọc nhiễu trước khi lưu.
+     * Nối thêm điểm GPS theo thứ tự nhận. Điểm được lọc nhiễu trước khi lưu.
      * @return các điểm thực sự được lưu (đã qua lọc), theo thứ tự thời gian; rỗng nếu bị loại hết.
      */
     suspend fun appendRoutePoints(activityId: String, points: List<RoutePoint>): List<RoutePoint>

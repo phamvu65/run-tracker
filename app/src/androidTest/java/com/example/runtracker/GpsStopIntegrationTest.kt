@@ -66,12 +66,14 @@ class GpsStopIntegrationTest {
         Room.inMemoryDatabaseBuilder(context, RunTrackerDatabase::class.java).build()
     private val source = TestLocationClient()
     @BindValue @JvmField val locationClient: LocationClient = source
+    private val writeSizes = mutableListOf<Int>()
     private val secondWrite = CompletableDeferred<Unit>()
     private val releaseWrite = CompletableDeferred<Unit>()
     private val delegate = ActivityRepositoryImpl(database.activityDao(), Dispatchers.IO)
     @BindValue @JvmField val repository: ActivityRepository = object : ActivityRepository by delegate {
         override suspend fun appendRoutePoints(activityId: String, points: List<RoutePoint>): List<RoutePoint> {
-            if (points.single().latitude == latitude(1)) {
+            writeSizes += points.size
+            if (points.first().latitude == latitude(1)) {
                 secondWrite.complete(Unit)
                 releaseWrite.await()
             }
@@ -192,15 +194,62 @@ class GpsStopIntegrationTest {
             val activity = requireNotNull(delegate.getActivity(id))
             assertEquals(RunAggregator.fromPoints(points).distanceMeters, activity.distanceMeters, 0.001)
             session.state.first { it.status == TrackingStatus.IDLE }
+            assertEquals(accepted.size, writeSizes.sum())
+            assertTrue(writeSizes.first() == 1 && writeSizes[1] == 1)
+            assertTrue(writeSizes.any { it > 1 } && writeSizes.all { it <= 8 })
+            assertTrue(writeSizes.size < accepted.size)
+            android.util.Log.i("GpsBatchTest", "accepted=${accepted.size} single_writes=${accepted.size} " +
+                "batched_writes=${writeSizes.size} sizes=$writeSizes")
             android.util.Log.i("GpsBurstTest", "offered=512 accepted=${accepted.size} rejected=$rejected saved=${points.size}")
+        }
+    }
+
+    @Test fun compareSingleAndBatchedRoomWritesOnIdenticalReplay(): Unit = runBlocking {
+        withTimeout(60_000) {
+            val (id, _) = startRecording()
+            LocationTrackingService.stop(context)
+            session.justFinishedActivityId.first { it == id }
+            val template = requireNotNull(delegate.getActivity(id))
+            val trace = (0 until 64).map { index ->
+                RoutePoint(
+                    latitude = latitude(index),
+                    longitude = fix(index).longitude,
+                    altitude = 0.0,
+                    speedMps = null,
+                    accuracyMeters = 5f,
+                    timestamp = java.time.Instant.ofEpochMilli(base + index * 3_000L),
+                )
+            }
+            repeat(7) { round ->
+                val batchSizes = if (round % 2 == 0) listOf(1, 8) else listOf(8, 1)
+                for (size in batchSizes) {
+                    val replay = template.copy(id = "gps-replay-$round-$size")
+                    delegate.upsertActivity(replay)
+                    val groups = trace.chunked(size)
+                    val started = android.os.SystemClock.elapsedRealtimeNanos()
+                    val completionNs = groups.flatMap { group ->
+                        delegate.appendRoutePoints(replay.id, group)
+                        val completed = android.os.SystemClock.elapsedRealtimeNanos() - started
+                        List(group.size) { completed }
+                    }
+                    val persisted = delegate.getRoutePoints(replay.id)
+                    assertEquals(trace.map { it.timestamp }, persisted.map { it.timestamp })
+                    assertEquals(trace.map { it.latitude }, persisted.map { it.latitude })
+                    android.util.Log.i("GpsBatchReplay",
+                        "round=$round batch=$size calls=${groups.size} saved=${persisted.size} " +
+                            "p95_ns=${completionNs[60]} drain_ns=${completionNs.last()}")
+                    delegate.deleteActivity(replay.id)
+                }
+            }
         }
     }
 
     @Test fun stopFiltersInaccurateDuplicateAndOutOfOrderFixes(): Unit = runBlocking {
         withTimeout(60_000) {
             val (id, producer) = startRecording()
+            send(producer, 1)
+            secondWrite.await()
             val inputs = listOf(
-                fix(1),
                 fix(1),
                 fix(2).apply { accuracy = 99f },
                 fix(3),
