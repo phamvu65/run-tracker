@@ -178,6 +178,55 @@ fun rememberOsmMapView(): MapView {
     return mapView
 }
 
+internal fun buildMapPolyline(line: MapLine, density: Float): Polyline =
+    Polyline().apply {
+        setPoints(line.points.map { it.toOsm() })
+        applyMapLineStyle(line.color, line.widthDp, density, line.dashed, line.showDirection)
+    }
+
+internal fun Polyline.applyMapLineStyle(
+    color: Color,
+    widthDp: Float,
+    density: Float,
+    dashed: Boolean = false,
+    showDirection: Boolean = false,
+) {
+    outlinePaint.color = color.toArgb()
+    outlinePaint.strokeWidth = widthDp * density
+    outlinePaint.strokeCap = Paint.Cap.ROUND
+    outlinePaint.strokeJoin = Paint.Join.ROUND
+    outlinePaint.isAntiAlias = true
+    outlinePaint.pathEffect = if (dashed) {
+        DashPathEffect(floatArrayOf(18f * density, 14f * density), 0f)
+    } else {
+        null
+    }
+    if (showDirection) {
+        setMilestoneManagers(directionMilestones(color, density))
+    }
+}
+
+internal fun MapView.buildMapMarker(m: MapMarker, density: Float): Marker =
+    Marker(this).apply {
+        position = m.point.toOsm()
+        when (m.style) {
+            MarkerStyle.BADGE -> {
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                icon = badgeDrawable(context, m.color, m.label, density)
+            }
+            MarkerStyle.RUNNER -> {
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                icon = runnerDrawable(context, m.color, density)
+            }
+            MarkerStyle.PIN -> setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+        }
+        title = m.title
+        setInfoWindow(null)
+        if (m.onClick != null) {
+            setOnMarkerClickListener { _, _ -> m.onClick.invoke(); true }
+        }
+    }
+
 /** Vẽ lại toàn bộ overlay (copyright + tap + đường + mốc + overlay phụ). Gọi trong `AndroidView.update`. */
 fun MapView.renderPath(
     lines: List<MapLine>,
@@ -203,46 +252,11 @@ fun MapView.renderPath(
     }
 
     lines.filter { it.points.size >= 2 }.forEach { line ->
-        overlays.add(
-            Polyline().apply {
-                setPoints(line.points.map { it.toOsm() })
-                outlinePaint.color = line.color.toArgb()
-                outlinePaint.strokeWidth = line.widthDp * density
-                outlinePaint.strokeCap = Paint.Cap.ROUND
-                outlinePaint.strokeJoin = Paint.Join.ROUND
-                outlinePaint.isAntiAlias = true
-                if (line.dashed) {
-                    outlinePaint.pathEffect = DashPathEffect(floatArrayOf(18f * density, 14f * density), 0f)
-                }
-                if (line.showDirection) {
-                    setMilestoneManagers(directionMilestones(line.color, density))
-                }
-            },
-        )
+        overlays.add(buildMapPolyline(line, density))
     }
 
     markers.forEach { m ->
-        overlays.add(
-            Marker(this).apply {
-                position = m.point.toOsm()
-                when (m.style) {
-                    MarkerStyle.BADGE -> {
-                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                        icon = badgeDrawable(context, m.color, m.label, density)
-                    }
-                    MarkerStyle.RUNNER -> {
-                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                        icon = runnerDrawable(context, m.color, density)
-                    }
-                    MarkerStyle.PIN -> setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                }
-                title = m.title
-                setInfoWindow(null)
-                if (m.onClick != null) {
-                    setOnMarkerClickListener { _, _ -> m.onClick.invoke(); true }
-                }
-            },
-        )
+        overlays.add(buildMapMarker(m, density))
     }
 
     overlays.addAll(extraOverlays)

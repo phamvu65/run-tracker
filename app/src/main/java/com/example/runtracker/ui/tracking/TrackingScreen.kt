@@ -85,6 +85,10 @@ fun TrackingScreen(
     onCreateRoute: () -> Unit = {},
     onEditRoute: (String) -> Unit = {},
     viewModel: TrackingViewModel = hiltViewModel(),
+    initialShowLiveMap: Boolean = false,
+    incrementalTrace: Boolean = true,
+    overviewBounds: List<GeoPoint> = emptyList(),
+    elapsedSecondsOverride: Long? = null,
 ) {
     val context = LocalContext.current
     val state by viewModel.tracking.collectAsState()
@@ -210,10 +214,10 @@ fun TrackingScreen(
     // Lúc IDLE service chưa chạy nên `state.gpsSignalOk` không có ý nghĩa gì — dùng tín hiệu fix
     // thật từ chính bản đồ (osmdroid) để banner không "nói dối" là đã kết nối trước khi có fix.
     var idleGpsFix by remember { mutableStateOf(false) }
-    var showLiveMap by rememberSaveable { mutableStateOf(false) }
+    var showLiveMap by rememberSaveable { mutableStateOf(initialShowLiveMap) }
 
     LaunchedEffect(state.status) {
-        if (state.status == TrackingStatus.IDLE) showLiveMap = false
+        if (state.status == TrackingStatus.IDLE) showLiveMap = initialShowLiveMap
     }
 
     fun stopCurrentRun() {
@@ -230,11 +234,13 @@ fun TrackingScreen(
                 plannedRoute = plannedRoute,
                 trace = liveTrace,
                 current = current,
-                follow = state.status != TrackingStatus.IDLE,
+                follow = state.status != TrackingStatus.IDLE && overviewBounds.isEmpty(),
                 hasPermission = hasPermission,
                 modifier = Modifier.fillMaxSize(),
                 controlsAlignment = BiasAlignment(horizontalBias = 1f, verticalBias = -0.15f),
                 onFixAvailable = { idleGpsFix = it },
+                incrementalTrace = incrementalTrace,
+                overviewBounds = overviewBounds,
             )
 
             // ---- Lớp phủ trên ----
@@ -295,6 +301,7 @@ fun TrackingScreen(
                 onPickSport = { showSportPicker = true },
                 onPickRoute = { showRoutePicker = true },
                 onToggleBeacon = viewModel::setBeaconSharing,
+                elapsedSecondsOverride = elapsedSecondsOverride,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
@@ -375,6 +382,7 @@ private fun RecordPanel(
     onPickSport: () -> Unit,
     onPickRoute: () -> Unit,
     onToggleBeacon: (Boolean) -> Unit,
+    elapsedSecondsOverride: Long? = null,
     modifier: Modifier = Modifier,
 ) {
     val idle = state.status == TrackingStatus.IDLE
@@ -431,7 +439,7 @@ private fun RecordPanel(
             Spacer(Modifier.height(Spacing.lg))
 
             val stats = buildList {
-                add(StatCell("Thời gian", formatClock(state.elapsedSeconds)))
+                add(StatCell("Thời gian", formatClock(elapsedSecondsOverride ?: state.elapsedSeconds)))
                 add(
                     StatCell(
                         if (plannedType == ActivityType.CYCLING) "Tốc độ" else "Nhịp độ",
